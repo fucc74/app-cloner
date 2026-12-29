@@ -1,51 +1,81 @@
-# app-cloner
+# App Cloner
 
-Più istanze della stessa app Android, senza root e senza pubblicità. Ogni istanza ha i propri dati e mantiene login e sessione.
+App Android che fa girare **più copie della stessa app sullo stesso telefono**, senza root e senza pubblicità. Ogni copia ha i suoi dati e resta collegata al proprio account.
 
-## Stato
+Serve per esempio a usare più profili di un servizio di messaggistica o social, a separare lavoro e privato o a provare un'app senza toccare quella principale.
 
-In sviluppo. Provato con successo su Android 17 (Samsung) con più istanze della stessa app.
+## Come funziona
 
-Interfaccia in italiano e inglese, con tema chiaro e scuro.
+Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno spazio. App Cloner la esegue in un ambiente separato, con dati propri: l'originale non viene modificata. Ripeti in altri spazi per avere altre copie.
 
-## Funzioni
+## Cosa fa
 
-- più spazi, con più istanze della stessa app
-- nome, colore dell'icona e maschera (calcolatrice, note, meteo) per ogni clone
-- cloni nascosti e cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
-- blocco facoltativo con impronta o PIN
-- "Ferma tutti", collegamenti sulla Home, griglia con tutti i cloni
+**Cloni**
+- più spazi, con più copie della stessa app
+- griglia con tutti i cloni, con lo stato di quelli in esecuzione
+- nome, colore e icona personalizzabili (anche una foto dalla galleria)
+- collegamenti sulla schermata Home, "Ferma tutti"
+- cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
+
+**Riservatezza**
+- blocco con impronta o PIN, per tutta l'app o per il singolo clone
+- cloni nascosti dalle liste
+- maschera: il clone appare come calcolatrice, note o meteo
+
+**Altro**
 - backup cifrato e ripristino, di un singolo spazio o di tutto
-- blocco con impronta sul singolo clone e icona presa dalla galleria
-- notifiche col nome del clone, un canale per clone; contenuto nascosto per cloni bloccati, mascherati o nascosti
-- posizione fittizia per le app che usano il servizio di posizione di Android (non quello di Google Play)
-- backup automatico di Android disattivato, attivabile dalle impostazioni
+- notifiche col nome del clone, silenziabili una per una
+- posizione fittizia per singola app
+- interfaccia in italiano e inglese, tema chiaro e scuro
 
-## Backup
+## Stato del progetto
 
-File cifrato con AES-256-GCM, chiave ricavata dalla password con PBKDF2. Non viene inviato nulla. Le chiavi custodite dalle app nel Keystore di Android non sono esportabili: dopo una reinstallazione o su un altro telefono può servire rifare il login. Gli account Google aggiunti dentro uno spazio non sono inclusi.
+È in sviluppo. **Provato** su Android 17 (Samsung): installazione, più copie della stessa app, login che restano.
 
-Test: `./gradlew :app:testDebugUnitTest`
+**Compilato ma non ancora provato su telefono:** blocco con impronta, maschere, cloni nascosti e usa e getta, backup e ripristino con app vere, notifiche, icona personalizzata, posizione fittizia. I test automatici coprono solo cifratura e lettura dei file di backup.
 
-## Compilazione
+L'app può essere installata da Android 5.0, ma le altre versioni non sono state provate.
+
+## Limiti
+
+- **Non tutte le app funzionano.** Banche, pagamenti e app con controlli antimanomissione possono rifiutarsi di partire.
+- **Rischio sul tuo account:** alcuni servizi vietano la clonazione o le copie multiple e possono limitare o chiudere l'account. Controlla i loro termini.
+- **Notifiche:** un clone notifica solo mentre è in esecuzione. Le notifiche push di Google possono non arrivare e mancano i pulsanti di risposta rapida.
+- **Posizione fittizia:** vale per le app che usano il servizio di posizione di Android, non quello di Google Play.
+- **Nascondere e mascherare** agiscono dentro App Cloner, sulle notifiche e sui collegamenti creati dopo. Nelle app recenti di Android si vede l'app vera.
+- **Blocco:** non copre un clone già aperto e ripreso dalle app recenti.
+- **Usa e getta:** i dati restano sul telefono fino alla riapertura o a "Ferma".
+- **Non è una protezione** contro app malevole: non clonare app di cui non ti fidi.
+
+## Installazione
+
+Non ci sono ancora APK pronti da scaricare: l'app va compilata.
 
 Servono JDK 21, Android SDK 36 e NDK 29.0.13846066.
 
+    git clone https://github.com/fucc74/app-cloner.git
+    cd app-cloner
     ./gradlew :app:assembleDebug
 
-L'app punta ad Android 16 (API 36).
+L'APK si trova in `app/build/outputs/apk/debug/`. Copialo sul telefono e aprilo, autorizzando l'installazione da quella fonte.
 
-Per firmare sempre con la stessa chiave imposta `APPCLONER_KEYSTORE` (file `.jks`, alias `appcloner`) e `APPCLONER_KEYSTORE_PASSWORD`. Aggiornare l'app con una chiave diversa richiede la disinstallazione, che cancella tutti i login.
+Per aggiornare senza perdere i login firma sempre con la stessa chiave: imposta `APPCLONER_KEYSTORE` (file `.jks`, alias `appcloner`) e `APPCLONER_KEYSTORE_PASSWORD`. Con una chiave diversa bisogna disinstallare, e si cancella tutto.
+
+Test: `./gradlew :app:testDebugUnitTest`
+
+## Dati e backup
+
+Niente pubblicità. L'invio automatico di log e dati del dispositivo presente nel motore originale è stato rimosso. La mappa della posizione fittizia scarica le immagini da OpenStreetMap; le app clonate usano la rete come farebbero normalmente.
+
+Il backup è un file cifrato (AES-256-GCM, chiave ricavata dalla password con PBKDF2) salvato dove scegli tu. **Se perdi la password non si recupera.** Dopo una reinstallazione o su un altro telefono qualche app può chiedere di rifare il login; gli account Google aggiunti dentro uno spazio non sono inclusi.
+
+Il backup automatico di Android è spento, attivabile dalle impostazioni.
 
 ## Motore e crediti
 
 Basato su [NewBlackbox](https://github.com/ALEX5402/NewBlackbox) (commit 89b5983), a sua volta derivato da BlackBox, VirtualApp e VirtualAPK. Hook nativi: Dobby, xDL. Riflessione: BlackReflection, FreeReflection.
 
-Modifiche rispetto all'originale:
-
-- rimosso l'invio automatico di logcat e dati del dispositivo a un server esterno
-- rimossi i permessi su SMS, registro chiamate e log di sistema, che facevano bloccare l'installazione da Play Protect
-- rimossi i link al gruppo Telegram e al repository originale
+Principali modifiche rispetto al motore originale: rimosso l'invio di log a un server esterno; rimossi i permessi su SMS, registro chiamate e log di sistema, che facevano bloccare l'installazione da Play Protect; corretto il funzionamento su Android recenti.
 
 ## Licenza
 
