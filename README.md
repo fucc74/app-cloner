@@ -4,7 +4,15 @@ Più istanze della stessa app Android, senza root e senza pubblicità. Ogni ista
 
 ## Stato
 
-In sviluppo. Il motore è importato ma non ancora compilato né provato su un dispositivo.
+In sviluppo. Compila, ma non è ancora stato provato su un dispositivo.
+
+## Compilazione
+
+Servono JDK 21, Android SDK 35 e NDK 29.0.13846066.
+
+    ./gradlew :app:assembleDebug
+
+Per firmare sempre con la stessa chiave imposta `APPCLONER_KEYSTORE` (file `.jks`, alias `appcloner`) e `APPCLONER_KEYSTORE_PASSWORD`. Aggiornare l'app con una chiave diversa richiede la disinstallazione, che cancella tutti i login.
 
 ## Motore e crediti
 

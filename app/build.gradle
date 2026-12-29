@@ -9,7 +9,7 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     ndkVersion = "29.0.13846066"
     defaultConfig {
-        applicationId "top.niunaijun.blackbox"
+        applicationId "com.gifwebsolutions.appcloner"
         minSdk rootProject.ext.minSdk
         targetSdk rootProject.ext.targetSdkVersion
         versionCode rootProject.ext.versionCode
@@ -28,9 +28,25 @@ android {
         }
     }
 
+    // Chiave stabile, fuori dal repository: cambiarla obbliga a disinstallare e perdere i login.
+    def keystore = System.getenv("APPCLONER_KEYSTORE")
+    signingConfigs {
+        if (keystore) {
+            personal {
+                storeFile file(keystore)
+                storePassword System.getenv("APPCLONER_KEYSTORE_PASSWORD")
+                keyAlias "appcloner"
+                keyPassword System.getenv("APPCLONER_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (keystore) signingConfig signingConfigs.personal
+        }
         release {
-            signingConfig signingConfigs.debug
+            signingConfig keystore ? signingConfigs.personal : signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -55,7 +71,7 @@ android {
     }
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach { output ->
-            output.outputFileName = "BlackBox_${variant.versionName}_${output.baseName}.apk"
+            output.outputFileName = "AppCloner_${variant.versionName}_${output.baseName}.apk"
         }
     }
 }
