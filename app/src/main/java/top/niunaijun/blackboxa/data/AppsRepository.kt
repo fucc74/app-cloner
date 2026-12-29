@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.data
 
+import top.niunaijun.blackbox.core.GmsCore
 import top.niunaijun.blackboxa.util.CloneNames
 import android.content.pm.ApplicationInfo
 import android.net.Uri
@@ -248,7 +249,9 @@ class AppsRepository {
                     }
 
             
-            sortedApplicationList.forEachIndexed { index, applicationInfo ->
+            // I pacchetti Google aggiunti dal gestore GMS restano installati ma nascosti.
+            sortedApplicationList.filterNot { GmsCore.isGoogleAppOrService(it.packageName) }
+                    .forEachIndexed { index, applicationInfo ->
                 try {
                     
                     if (index > 0 && index % 25 == 0) {

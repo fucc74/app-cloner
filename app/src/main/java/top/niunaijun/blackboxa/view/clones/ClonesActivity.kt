@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.niunaijun.blackbox.BlackBoxCore
+import top.niunaijun.blackbox.core.GmsCore
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.AppManager
 import top.niunaijun.blackboxa.databinding.ActivityClonesBinding
@@ -66,7 +67,9 @@ class ClonesActivity : BaseActivity() {
             val userName = AppManager.mRemarkSharedPreferences
                 .getString("Remark${user.id}", null)
                 .takeUnless { it.isNullOrEmpty() } ?: "User ${user.id}"
-            core.getInstalledApplications(0, user.id).orEmpty().map { info ->
+            core.getInstalledApplications(0, user.id).orEmpty()
+                .filterNot { GmsCore.isGoogleAppOrService(it.packageName) }
+                .map { info ->
                 Clone(
                     user.id,
                     info.packageName,

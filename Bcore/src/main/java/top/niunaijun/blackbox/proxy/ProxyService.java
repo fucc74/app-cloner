@@ -24,7 +24,10 @@ public class ProxyService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        AppServiceDispatcher.get().onStartCommand(intent, flags, startId);
+        // Il sistema può riavviare il servizio senza intent: non c'è nulla da inoltrare.
+        if (intent != null) {
+            AppServiceDispatcher.get().onStartCommand(intent, flags, startId);
+        }
         return START_NOT_STICKY;
     }
 
