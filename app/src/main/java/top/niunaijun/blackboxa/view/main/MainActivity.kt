@@ -213,6 +213,8 @@ class MainActivity : LoadingActivity() {
     
     private fun checkVpnPermission() {
         try {
+            // La VPN serve solo se l'utente ha attivato l'opzione nelle impostazioni.
+            if (!AppManager.mBlackBoxLoader.useVpnNetwork()) return
             val vpnIntent = VpnService.prepare(this)
             if (vpnIntent != null) {
                 
