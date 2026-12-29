@@ -9,6 +9,10 @@
             android:layout_height="match_parent"/>
 
     <androidx.recyclerview.widget.RecyclerView
+            android:clipToPadding="false"
+            android:paddingHorizontal="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="96dp"
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"/>

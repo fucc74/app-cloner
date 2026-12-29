@@ -1,40 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-
-
-    <PreferenceCategory app:title="@string/other">
-
-        <Preference
-                android:key="save_log"
-                android:title="@string/save_log"
-                android:summary="@string/save_log_summary" />
+    <PreferenceCategory
+        app:title="@string/cat_services"
+        app:iconSpaceReserved="false">
 
         <Preference
-                android:key="gms_manager"
-                android:title="@string/gms_manager"
-                android:summary="@string/jump_gms"/>
+            android:key="gms_manager"
+            app:title="@string/gms_manager"
+            app:summary="@string/jump_gms"
+            app:iconSpaceReserved="false" />
 
+    </PreferenceCategory>
 
-
-        <SwitchPreferenceCompat
-                app:key="root_hide"
-                app:title="@string/hide_root" />
-
-        <SwitchPreferenceCompat
-                app:key="daemon_enable"
-                app:title="@string/daemon_enable" />
+    <PreferenceCategory
+        app:title="@string/cat_clones"
+        app:iconSpaceReserved="false">
 
         <SwitchPreferenceCompat
-                app:key="use_vpn_network"
-                app:title="@string/use_vpn_network"
-                app:summary="@string/use_vpn_network_summary" />
+            app:key="daemon_enable"
+            app:title="@string/daemon_enable"
+            app:summary="@string/daemon_summary"
+            app:iconSpaceReserved="false" />
 
         <SwitchPreferenceCompat
-                app:key="disable_flag_secure"
-                app:title="@string/disable_flag_secure"
-                app:summary="@string/disable_flag_secure_summary" />
+            app:key="disable_flag_secure"
+            app:title="@string/disable_flag_secure"
+            app:summary="@string/disable_flag_secure_summary"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="root_hide"
+            app:title="@string/hide_root"
+            app:summary="@string/hide_root_summary"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            app:key="use_vpn_network"
+            app:title="@string/use_vpn_network"
+            app:summary="@string/use_vpn_network_summary"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/cat_support"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="save_log"
+            app:title="@string/save_log"
+            app:summary="@string/save_log_summary"
+            app:iconSpaceReserved="false" />
 
     </PreferenceCategory>
 

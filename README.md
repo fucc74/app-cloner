@@ -4,7 +4,9 @@ Più istanze della stessa app Android, senza root e senza pubblicità. Ogni ista
 
 ## Stato
 
-In sviluppo. Compila, ma non è ancora stato provato su un dispositivo.
+In sviluppo. Provato con successo su Android 17 (Samsung) con più istanze della stessa app.
+
+Interfaccia in italiano e inglese, con tema chiaro e scuro.
 
 ## Compilazione
 

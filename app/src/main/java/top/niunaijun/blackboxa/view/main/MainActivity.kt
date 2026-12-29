@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.util.SpaceNames
 import android.content.Context
 import android.content.Intent
 import top.niunaijun.blackboxa.view.clones.ClonesActivity
@@ -78,7 +79,7 @@ class MainActivity : LoadingActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Critical error in onCreate: ${e.message}")
             
-            showErrorDialog("Failed to initialize app: ${e.message}")
+            showErrorDialog(getString(R.string.init_failed, e.message))
         }
     }
 
@@ -150,13 +151,10 @@ class MainActivity : LoadingActivity() {
     private fun showStoragePermissionDialog() {
         try {
             MaterialDialog(this).show {
-                title(text = "Storage Permission Required")
-                message(
-                        text =
-                                "This app needs 'All Files Access' permission to properly run sandboxed apps. Without this permission, some apps may not work correctly.\n\nPlease grant permission in the next screen."
-                )
-                positiveButton(text = "Grant Permission") { openAllFilesAccessSettings() }
-                negativeButton(text = "Later") { Log.w(TAG, "User postponed storage permission") }
+                title(R.string.storage_title)
+                message(R.string.storage_message)
+                positiveButton(R.string.storage_grant) { openAllFilesAccessSettings() }
+                negativeButton(R.string.later) { Log.w(TAG, "User postponed storage permission") }
                 cancelable(false)
             }
         } catch (e: Exception) {
@@ -237,9 +235,9 @@ class MainActivity : LoadingActivity() {
     private fun showErrorDialog(message: String) {
         try {
             MaterialDialog(this).show {
-                title(text = "Error")
+                title(R.string.error)
                 message(text = message)
-                positiveButton(text = "OK") { finish() }
+                positiveButton(R.string.done) { finish() }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error showing error dialog: ${e.message}")
@@ -248,35 +246,21 @@ class MainActivity : LoadingActivity() {
     }
 
     private fun initToolbarSubTitle() {
-        try {
-            updateUserRemark(0)
-            
-            viewBinding.toolbarLayout.toolbar.getChildAt(1)?.setOnClickListener {
-                try {
-                    MaterialDialog(this).show {
-                        title(res = R.string.userRemark)
-                        input(
-                                hintRes = R.string.userRemark,
-                                prefill = viewBinding.toolbarLayout.toolbar.subtitle
-                        ) { _, input ->
-                            try {
-                                AppManager.mRemarkSharedPreferences.edit {
-                                    putString("Remark$currentUser", input.toString())
-                                    viewBinding.toolbarLayout.toolbar.subtitle = input
-                                }
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Error saving user remark: ${e.message}")
-                            }
-                        }
-                        positiveButton(res = R.string.done)
-                        negativeButton(res = R.string.cancel)
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Error showing remark dialog: ${e.message}")
+        updateUserRemark(currentUser)
+        viewBinding.toolbarLayout.toolbar.setOnClickListener { renameSpace() }
+    }
+
+    private fun renameSpace() {
+        MaterialDialog(this).show {
+            title(res = R.string.userRemark)
+            input(hintRes = R.string.userRemark, prefill = SpaceNames.get(currentUser), allowEmpty = true) { _, input ->
+                AppManager.mRemarkSharedPreferences.edit {
+                    putString("Remark$currentUser", input.toString().trim())
                 }
+                updateUserRemark(currentUser)
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error in initToolbarSubTitle: ${e.message}")
+            positiveButton(res = R.string.done)
+            negativeButton(res = R.string.cancel)
         }
     }
 
@@ -359,18 +343,7 @@ class MainActivity : LoadingActivity() {
     }
 
     private fun updateUserRemark(userId: Int) {
-        try {
-            var remark =
-                    AppManager.mRemarkSharedPreferences.getString("Remark$userId", "User $userId")
-            if (remark.isNullOrEmpty()) {
-                remark = "User $userId"
-            }
-
-            viewBinding.toolbarLayout.toolbar.subtitle = remark
-        } catch (e: Exception) {
-            Log.e(TAG, "Error updating user remark: ${e.message}")
-            viewBinding.toolbarLayout.toolbar.subtitle = "User $userId"
-        }
+        viewBinding.toolbarLayout.toolbar.subtitle = SpaceNames.get(userId)
     }
 
     private val apkPathResult =
@@ -406,6 +379,7 @@ class MainActivity : LoadingActivity() {
                 R.id.main_clones -> {
                     startActivity(Intent(this, ClonesActivity::class.java))
                 }
+                R.id.main_rename_space -> renameSpace()
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }

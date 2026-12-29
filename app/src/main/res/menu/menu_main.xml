@@ -1,21 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
-
-
-    <item
-            android:id="@+id/main_clones"
-            android:icon="@drawable/ic_all_clones"
-            android:title="@string/all_clones"
-            app:showAsAction="always" />
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-            android:id="@+id/main_setting"
-            android:title="@string/setting"
-            app:showAsAction="never" />
+        android:id="@+id/main_clones"
+        android:icon="@drawable/ic_all_clones"
+        android:title="@string/all_clones"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/main_rename_space"
+        android:title="@string/userRemark"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/fake_location"
         android:title="@string/fake_location"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/main_setting"
+        android:title="@string/setting"
         app:showAsAction="never" />
 </menu>
