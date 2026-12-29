@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_clones">Tutti i cloni</string>
+    <string name="app_rename">Rinomina</string>
+    <string name="no_clones">Nessuna app clonata</string>
+</resources>

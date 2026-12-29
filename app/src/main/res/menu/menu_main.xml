@@ -4,6 +4,12 @@
 
 
     <item
+            android:id="@+id/main_clones"
+            android:icon="@drawable/ic_all_clones"
+            android:title="@string/all_clones"
+            app:showAsAction="always" />
+
+    <item
             android:id="@+id/main_setting"
             android:title="@string/setting"
             app:showAsAction="never" />

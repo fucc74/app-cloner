@@ -23,7 +23,7 @@ object ShortcutUtil {
     fun createShortcut(context: Context,userID: Int, info: AppInfo) {
 
         if (ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
-            val labelName = info.name + userID
+            val labelName = CloneNames.get(userID, info.packageName) ?: (info.name + userID)
             val intent = Intent(context, ShortcutActivity::class.java)
                 .setAction(Intent.ACTION_MAIN)
                 .putExtra("pkg", info.packageName)

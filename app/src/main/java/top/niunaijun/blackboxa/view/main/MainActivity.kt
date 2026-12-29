@@ -2,6 +2,7 @@ package top.niunaijun.blackboxa.view.main
 
 import android.content.Context
 import android.content.Intent
+import top.niunaijun.blackboxa.view.clones.ClonesActivity
 import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
@@ -402,6 +403,9 @@ class MainActivity : LoadingActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         try {
             when (item.itemId) {
+                R.id.main_clones -> {
+                    startActivity(Intent(this, ClonesActivity::class.java))
+                }
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }

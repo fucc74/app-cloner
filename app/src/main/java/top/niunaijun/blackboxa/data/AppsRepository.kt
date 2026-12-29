@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.data
 
+import top.niunaijun.blackboxa.util.CloneNames
 import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.util.Log
@@ -277,7 +278,8 @@ class AppsRepository {
 
                     val info =
                             AppInfo(
-                                    safeLoadAppLabel(applicationInfo),
+                                    CloneNames.get(userId, applicationInfo.packageName)
+                                            ?: safeLoadAppLabel(applicationInfo),
                                     safeLoadAppIcon(
                                             applicationInfo
                                     ), 
@@ -415,6 +417,7 @@ class AppsRepository {
     fun unInstall(packageName: String, userID: Int, resultLiveData: MutableLiveData<String>) {
         try {
             BlackBoxCore.get().uninstallPackageAsUser(packageName, userID)
+            CloneNames.remove(userID, packageName)
             updateAppSortList(userID, packageName, false)
             scanUser()
             resultLiveData.postValue(getString(R.string.uninstall_success))

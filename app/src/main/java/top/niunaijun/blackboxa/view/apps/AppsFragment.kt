@@ -21,6 +21,7 @@ import top.niunaijun.blackbox.BlackBoxCore
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.databinding.FragmentAppsBinding
+import top.niunaijun.blackboxa.util.CloneNames
 import top.niunaijun.blackboxa.util.InjectionUtil
 import top.niunaijun.blackboxa.util.ShortcutUtil
 import top.niunaijun.blackboxa.util.inflate
@@ -345,6 +346,12 @@ class AppsFragment : Fragment() {
                                             toast(R.string.uninstall_module_toast)
                                         } else {
                                             unInstallApk(data)
+                                        }
+                                    }
+
+                                    R.id.app_rename -> {
+                                        CloneNames.showRenameDialog(requireContext(), userID, data.packageName, data.name) {
+                                            viewModel.getInstalledApps(userID)
                                         }
                                     }
 
