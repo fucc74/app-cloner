@@ -1,5 +1,11 @@
 package top.niunaijun.blackboxa.view.apps
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import top.niunaijun.blackboxa.util.CloneDialogs
+import top.niunaijun.blackboxa.util.CloneLauncher
+import top.niunaijun.blackboxa.util.CloneStore
 import android.graphics.Point
 import android.os.Bundle
 import android.text.TextUtils
@@ -338,6 +344,9 @@ class AppsFragment : Fragment() {
                 try {
                     popupMenu = PopupMenu(requireContext(),view).also {
                         it.inflate(R.menu.app_menu)
+                        if (CloneStore.isHidden(userID, data.packageName)) {
+                            it.menu.findItem(R.id.app_hide).setTitle(R.string.app_unhide)
+                        }
                         it.setOnMenuItemClickListener { item ->
                             try {
                                 when (item.itemId) {
@@ -353,6 +362,22 @@ class AppsFragment : Fragment() {
                                         CloneNames.showRenameDialog(requireContext(), userID, data.packageName, data.name) {
                                             viewModel.getInstalledApps(userID)
                                         }
+                                    }
+
+                                    R.id.app_color -> {
+                                        CloneDialogs.pickColor(requireContext(), userID, data.packageName) { reload() }
+                                    }
+
+                                    R.id.app_mask -> {
+                                        CloneDialogs.pickMask(requireContext(), CloneStore.mask(userID, data.packageName)) {
+                                            CloneStore.setMask(userID, data.packageName, it)
+                                            reload()
+                                        }
+                                    }
+
+                                    R.id.app_hide -> {
+                                        CloneStore.setHidden(userID, data.packageName, !CloneStore.isHidden(userID, data.packageName))
+                                        reload()
                                     }
 
                                     R.id.app_clear -> {
@@ -482,7 +507,7 @@ class AppsFragment : Fragment() {
                 message(text = getString(R.string.app_stop_hint,info.name))
                 positiveButton(R.string.done) {
                     try {
-                        BlackBoxCore.get().stopPackage(info.packageName, userID)
+                        lifecycleScope.launch(Dispatchers.IO) { CloneLauncher.stop(userID, info.packageName) }
                         toast(getString(R.string.is_stop,info.name))
                     } catch (e: Exception) {
                         Log.e(TAG, "Error stopping app: ${e.message}")
@@ -515,6 +540,10 @@ class AppsFragment : Fragment() {
         } catch (e: Exception) {
             Log.e(TAG, "Error showing clear dialog: ${e.message}")
         }
+    }
+
+    fun reload() {
+        viewModel.getInstalledApps(userID)
     }
 
     fun installApk(source: String) {

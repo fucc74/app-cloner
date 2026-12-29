@@ -14,6 +14,10 @@ object CloneNames {
     fun get(userId: Int, packageName: String): String? =
         AppManager.mRemarkSharedPreferences.getString(key(userId, packageName), null)
 
+    fun set(userId: Int, packageName: String, name: String) {
+        AppManager.mRemarkSharedPreferences.edit().putString(key(userId, packageName), name).apply()
+    }
+
     fun remove(userId: Int, packageName: String) {
         AppManager.mRemarkSharedPreferences.edit().remove(key(userId, packageName)).apply()
     }

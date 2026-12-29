@@ -1,5 +1,12 @@
 package top.niunaijun.blackboxa.view.clones
 
+import androidx.appcompat.widget.PopupMenu
+import top.niunaijun.blackboxa.bean.AppInfo
+import top.niunaijun.blackboxa.util.CloneDialogs
+import top.niunaijun.blackboxa.util.CloneIcon
+import top.niunaijun.blackboxa.util.CloneLauncher
+import top.niunaijun.blackboxa.util.CloneStore
+import top.niunaijun.blackboxa.util.ShortcutUtil
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -67,14 +74,19 @@ class ClonesActivity : BaseActivity() {
             val userName = SpaceNames.get(user.id)
             core.getInstalledApplications(0, user.id).orEmpty()
                 .filterNot { GmsCore.isGoogleAppOrService(it.packageName) }
+                .filter { CloneStore.isVisible(user.id, it.packageName) }
                 .map { info ->
                 Clone(
                     user.id,
                     info.packageName,
                     CloneNames.get(user.id, info.packageName)
                         ?: runCatching { pm.getApplicationLabel(info).toString() }.getOrDefault(info.packageName),
-                    userName,
-                    runCatching { pm.getApplicationIcon(info) }.getOrNull()
+                    if (CloneStore.isDisposable(user.id, info.packageName)) {
+                        "$userName · ${getString(R.string.disposable_short)}"
+                    } else {
+                        userName
+                    },
+                    CloneIcon.build(user.id, info.packageName, runCatching { pm.getApplicationIcon(info) }.getOrNull())
                 )
             }
         }.sortedWith(compareBy({ it.name.lowercase() }, { it.userId }))
@@ -83,10 +95,46 @@ class ClonesActivity : BaseActivity() {
     private fun launchClone(clone: Clone) {
         lifecycleScope.launch {
             val started = withContext(Dispatchers.IO) {
-                runCatching { BlackBoxCore.get().launchApk(clone.packageName, clone.userId) }.getOrDefault(false)
+                runCatching { CloneLauncher.launch(clone.userId, clone.packageName) }.getOrDefault(false)
             }
             if (!started) toast(R.string.start_fail)
         }
+    }
+
+    private fun showMenu(anchor: View, clone: Clone) {
+        val menu = PopupMenu(this, anchor)
+        menu.inflate(R.menu.app_menu)
+        // Cancellare e disinstallare si fa dalla schermata dello spazio.
+        menu.menu.removeItem(R.id.app_clear)
+        menu.menu.removeItem(R.id.app_remove)
+        if (CloneStore.isHidden(clone.userId, clone.packageName)) {
+            menu.menu.findItem(R.id.app_hide).setTitle(R.string.app_unhide)
+        }
+        menu.setOnMenuItemClickListener { item ->
+            val userId = clone.userId
+            val pkg = clone.packageName
+            when (item.itemId) {
+                R.id.app_rename -> CloneNames.showRenameDialog(this, userId, pkg, clone.name) { load() }
+                R.id.app_color -> CloneDialogs.pickColor(this, userId, pkg) { load() }
+                R.id.app_mask -> CloneDialogs.pickMask(this, CloneStore.mask(userId, pkg)) {
+                    CloneStore.setMask(userId, pkg, it)
+                    load()
+                }
+                R.id.app_hide -> {
+                    CloneStore.setHidden(userId, pkg, !CloneStore.isHidden(userId, pkg))
+                    load()
+                }
+                R.id.app_stop -> lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { CloneLauncher.stop(userId, pkg) }
+                    toast(getString(R.string.is_stop, clone.name))
+                }
+                R.id.app_shortcut -> ShortcutUtil.createShortcut(
+                    this, userId, AppInfo(clone.name, clone.icon, pkg, "", false)
+                )
+            }
+            true
+        }
+        menu.show()
     }
 
     private inner class Holder(val binding: ItemCloneBinding) : RecyclerView.ViewHolder(binding.root)
@@ -105,7 +153,7 @@ class ClonesActivity : BaseActivity() {
             holder.binding.user.text = clone.userName
             holder.itemView.setOnClickListener { launchClone(clone) }
             holder.itemView.setOnLongClickListener {
-                CloneNames.showRenameDialog(this@ClonesActivity, clone.userId, clone.packageName, clone.name) { load() }
+                showMenu(it, clone)
                 true
             }
         }

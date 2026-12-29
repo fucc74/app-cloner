@@ -1,5 +1,15 @@
 package top.niunaijun.blackboxa.view.main
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import top.niunaijun.blackboxa.util.CloneDialogs
+import top.niunaijun.blackboxa.util.CloneLauncher
+import top.niunaijun.blackboxa.util.CloneStore
+import top.niunaijun.blackboxa.util.toast
+import top.niunaijun.blackboxa.view.lock.AppLock
+import top.niunaijun.blackboxa.view.lock.LockActivity
 import top.niunaijun.blackboxa.util.SpaceNames
 import android.content.Context
 import android.content.Intent
@@ -357,6 +367,22 @@ class MainActivity : LoadingActivity() {
         viewBinding.toolbarLayout.toolbar.subtitle = SpaceNames.get(userId)
     }
 
+    private val unlockHidden =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (it.resultCode == RESULT_OK) setShowHidden(true)
+        }
+
+    private fun setShowHidden(show: Boolean) {
+        CloneStore.showHidden = show
+        invalidateOptionsMenu()
+        fragmentList.filter { it.isAdded }.forEach { it.reload() }
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        menu.findItem(R.id.main_show_hidden)?.isChecked = CloneStore.showHidden
+        return super.onPrepareOptionsMenu(menu)
+    }
+
     private val apkPathResult =
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
                 try {
@@ -365,7 +391,10 @@ class MainActivity : LoadingActivity() {
                             val userId = data.getIntExtra("userID", 0)
                             val source = data.getStringExtra("source")
                             if (source != null) {
-                                fragmentList[userId].installApk(source)
+                                CloneDialogs.newClone(this) { options ->
+                                    CloneStore.pending = options
+                                    fragmentList[userId].installApk(source)
+                                }
                             }
                         }
                     }
@@ -391,6 +420,17 @@ class MainActivity : LoadingActivity() {
                     startActivity(Intent(this, ClonesActivity::class.java))
                 }
                 R.id.main_rename_space -> renameSpace()
+                R.id.main_stop_all -> lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { CloneLauncher.stopAll() }
+                    toast(R.string.all_stopped)
+                }
+                R.id.main_show_hidden -> {
+                    if (!CloneStore.showHidden && AppLock.enabled && AppLock.isAvailable()) {
+                        unlockHidden.launch(LockActivity.intent(this))
+                    } else {
+                        setShowHidden(!CloneStore.showHidden)
+                    }
+                }
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }

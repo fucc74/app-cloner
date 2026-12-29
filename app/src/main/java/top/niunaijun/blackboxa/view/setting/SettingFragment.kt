@@ -1,5 +1,9 @@
 package top.niunaijun.blackboxa.view.setting
 
+import android.app.Activity
+import androidx.preference.SwitchPreferenceCompat
+import top.niunaijun.blackboxa.view.lock.AppLock
+import top.niunaijun.blackboxa.view.lock.LockActivity
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlin.concurrent.thread
@@ -17,6 +21,8 @@ class SettingFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initGms()
+
+        initLock()
 
         findPreference<Preference>("save_log")?.setOnPreferenceClickListener {
             saveLog.launch("appcloner-log.txt")
@@ -68,6 +74,25 @@ class SettingFragment : PreferenceFragmentCompat() {
                 }
             }
         }
+
+    private val confirmLock =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (it.resultCode == Activity.RESULT_OK) {
+                AppLock.enabled = !AppLock.enabled
+                findPreference<SwitchPreferenceCompat>("app_lock")?.isChecked = AppLock.enabled
+            }
+        }
+
+    /** Sia per attivarlo sia per toglierlo serve identificarsi. */
+    private fun initLock() {
+        val preference = findPreference<SwitchPreferenceCompat>("app_lock") ?: return
+        preference.isChecked = AppLock.enabled
+        preference.setOnPreferenceChangeListener { _, _ ->
+            if (AppLock.isAvailable()) confirmLock.launch(LockActivity.intent(requireContext()))
+            else toast(R.string.lock_unavailable)
+            false
+        }
+    }
 
     private fun initGms() {
         val gmsManagerPreference: Preference = (findPreference("gms_manager")!!)

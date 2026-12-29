@@ -8,6 +8,14 @@ In sviluppo. Provato con successo su Android 17 (Samsung) con più istanze della
 
 Interfaccia in italiano e inglese, con tema chiaro e scuro.
 
+## Funzioni
+
+- più spazi, con più istanze della stessa app
+- nome, colore dell'icona e maschera (calcolatrice, note, meteo) per ogni clone
+- cloni nascosti e cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
+- blocco facoltativo con impronta o PIN
+- "Ferma tutti", collegamenti sulla Home, griglia con tutti i cloni
+
 ## Compilazione
 
 Servono JDK 21, Android SDK 36 e NDK 29.0.13846066.

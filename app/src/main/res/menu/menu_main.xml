@@ -14,6 +14,17 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/main_stop_all"
+        android:title="@string/stop_all"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/main_show_hidden"
+        android:checkable="true"
+        android:title="@string/show_hidden"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/fake_location"
         android:title="@string/fake_location"
         app:showAsAction="never" />

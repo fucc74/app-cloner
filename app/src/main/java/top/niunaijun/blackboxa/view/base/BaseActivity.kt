@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.view.base
 
+import top.niunaijun.blackboxa.view.lock.AppLock
+import top.niunaijun.blackboxa.view.lock.LockActivity
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -8,6 +10,17 @@ import androidx.appcompat.widget.Toolbar
 
 
 open class BaseActivity : AppCompatActivity() {
+
+    override fun onStart() {
+        super.onStart()
+        AppLock.onScreenStarted()
+        if (AppLock.needsUnlock()) startActivity(LockActivity.intent(this, gate = true))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        AppLock.onScreenStopped()
+    }
 
     override fun onContentChanged() {
         super.onContentChanged()

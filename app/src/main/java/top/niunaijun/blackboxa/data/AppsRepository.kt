@@ -1,5 +1,8 @@
 package top.niunaijun.blackboxa.data
 
+import top.niunaijun.blackboxa.util.CloneIcon
+import top.niunaijun.blackboxa.util.CloneLauncher
+import top.niunaijun.blackboxa.util.CloneStore
 import top.niunaijun.blackbox.core.GmsCore
 import top.niunaijun.blackboxa.util.CloneNames
 import android.content.pm.ApplicationInfo
@@ -251,6 +254,7 @@ class AppsRepository {
             
             // I pacchetti Google aggiunti dal gestore GMS restano installati ma nascosti.
             sortedApplicationList.filterNot { GmsCore.isGoogleAppOrService(it.packageName) }
+                    .filter { CloneStore.isVisible(userId, it.packageName) }
                     .forEachIndexed { index, applicationInfo ->
                 try {
                     
@@ -283,10 +287,8 @@ class AppsRepository {
                             AppInfo(
                                     CloneNames.get(userId, applicationInfo.packageName)
                                             ?: safeLoadAppLabel(applicationInfo),
-                                    safeLoadAppIcon(
-                                            applicationInfo
-                                    ), 
-                                    applicationInfo.packageName,
+                                    CloneIcon.build(userId, applicationInfo.packageName, safeLoadAppIcon(applicationInfo)), 
+                                    applicationInfo.packageName, 
                                     applicationInfo.sourceDir ?: "",
                                     false
                             )
@@ -403,6 +405,7 @@ class AppsRepository {
                     }
 
             if (installResult.success) {
+                CloneStore.applyPending(userId, installResult.packageName)
                 updateAppSortList(userId, installResult.packageName, true)
                 resultLiveData.postValue(getString(R.string.install_success))
             } else {
@@ -418,7 +421,7 @@ class AppsRepository {
     fun unInstall(packageName: String, userID: Int, resultLiveData: MutableLiveData<String>) {
         try {
             BlackBoxCore.get().uninstallPackageAsUser(packageName, userID)
-            CloneNames.remove(userID, packageName)
+            CloneStore.remove(userID, packageName)
             updateAppSortList(userID, packageName, false)
             scanUser()
             resultLiveData.postValue(getString(R.string.uninstall_success))
@@ -430,7 +433,7 @@ class AppsRepository {
 
     fun launchApk(packageName: String, userId: Int, launchLiveData: MutableLiveData<Boolean>) {
         try {
-            val result = BlackBoxCore.get().launchApk(packageName, userId)
+            val result = CloneLauncher.launch(userId, packageName)
             launchLiveData.postValue(result)
         } catch (e: Exception) {
             Log.e(TAG, "Error launching APK: ${e.message}")
