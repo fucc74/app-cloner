@@ -14,9 +14,7 @@ Servono JDK 21, Android SDK 36 e NDK 29.0.13846066.
 
     ./gradlew :app:assembleDebug
 
-Variante sperimentale con target Android 16 (API 36), installabile accanto a quella normale come "App Cloner Test":
-
-    ./gradlew :app:assembleDebug -Ptarget36
+L'app punta ad Android 16 (API 36).
 
 Per firmare sempre con la stessa chiave imposta `APPCLONER_KEYSTORE` (file `.jks`, alias `appcloner`) e `APPCLONER_KEYSTORE_PASSWORD`. Aggiornare l'app con una chiave diversa richiede la disinstallazione, che cancella tutti i login.
 
