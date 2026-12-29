@@ -132,4 +132,15 @@
     <string name="running_short">running</string>
     <string name="battery">Notifications: remove battery limits</string>
     <string name="battery_summary">Opens the system settings: choose Battery, then Unrestricted</string>
+    <string name="app_icon">Custom icon</string>
+    <string name="icon_choose">Choose an image</string>
+    <string name="icon_reset">Restore original icon</string>
+    <string name="icon_error">This image cannot be used</string>
+    <string name="app_lock_clone">Lock with fingerprint</string>
+    <string name="app_unlock_clone">Remove fingerprint lock</string>
+    <string name="clone_locked">Clone locked</string>
+    <string name="clone_unlocked">Lock removed</string>
+    <string name="notification_hidden">New notification</string>
+    <string name="cloud_backup">Android automatic backup</string>
+    <string name="cloud_backup_summary">Off: clone data is not copied to Google or to a new phone</string>
 </resources>

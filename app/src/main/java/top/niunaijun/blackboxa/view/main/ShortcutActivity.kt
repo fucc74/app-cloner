@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.view.main
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -21,15 +23,30 @@ class ShortcutActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
-        if (AppLock.needsUnlock()) unlock.launch(LockActivity.intent(this)) else start()
+        val pkg = intent.getStringExtra("pkg") ?: return finish()
+        val userId = intent.getIntExtra("userId", 0)
+        // Un clone bloccato chiede l'impronta ogni volta, anche se l'app è già sbloccata.
+        if (CloneLauncher.needsAuth(userId, pkg) || AppLock.needsUnlock()) {
+            unlock.launch(LockActivity.intent(this))
+        } else {
+            start()
+        }
     }
 
     private fun start() {
         val pkg = intent.getStringExtra("pkg") ?: return finish()
         val userId = intent.getIntExtra("userId", 0)
         lifecycleScope.launch {
-            withContext(Dispatchers.IO) { CloneLauncher.launch(userId, pkg) }
+            withContext(Dispatchers.IO) { CloneLauncher.start(userId, pkg) }
             finish()
         }
+    }
+
+    companion object {
+        fun intent(context: Context, userId: Int, pkg: String): Intent =
+            Intent(context, ShortcutActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .putExtra("pkg", pkg)
+                .putExtra("userId", userId)
     }
 }

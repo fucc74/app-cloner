@@ -26,6 +26,11 @@ public abstract class ClientConfiguration {
         return false;
     }
 
+    /** Chiamato nel processo server a ogni notifica di un clone. */
+    public CloneNotificationStyle getNotificationStyle(String packageName, int userId) {
+        return null;
+    }
+
     public boolean isDisableFlagSecure() {
         return false;
     }

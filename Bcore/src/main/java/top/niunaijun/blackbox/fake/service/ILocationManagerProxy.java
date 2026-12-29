@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox.fake.service;
 
+import android.location.Location;
 import android.content.Context;
 import android.location.LocationManager;
 import android.os.IInterface;
@@ -80,8 +81,9 @@ public class ILocationManagerProxy extends BinderInvocationStub {
 
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            if (BLocationManager.isFakeLocationEnable()) {
-                return BLocationManager.get().getLocation(BActivityThread.getUserId(), BActivityThread.getAppPackageName()).convert2SystemLocation();
+            Location fake = FakeLocationFeeder.current();
+            if (fake != null) {
+                return fake;
             }
             
             
@@ -102,8 +104,9 @@ public class ILocationManagerProxy extends BinderInvocationStub {
 
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            if (BLocationManager.isFakeLocationEnable()) {
-                return BLocationManager.get().getLocation(BActivityThread.getUserId(), BActivityThread.getAppPackageName()).convert2SystemLocation();
+            Location fake = FakeLocationFeeder.current();
+            if (fake != null) {
+                return fake;
             }
             
             
@@ -142,6 +145,49 @@ public class ILocationManagerProxy extends BinderInvocationStub {
                 }
                 throw e;
             }
+        }
+    }
+
+    /** Android 12 e successivi. */
+    @ProxyMethod("registerLocationListener")
+    public static class RegisterLocationListener extends MethodHook {
+
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            IInterface listener = FakeLocationFeeder.findListener(args, "onLocationChanged");
+            if (listener != null && FakeLocationFeeder.current() != null) {
+                FakeLocationFeeder.start(listener);
+                return null;
+            }
+            return method.invoke(who, args);
+        }
+    }
+
+    @ProxyMethod("unregisterLocationListener")
+    public static class UnregisterLocationListener extends MethodHook {
+
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            IInterface listener = FakeLocationFeeder.findListener(args, "onLocationChanged");
+            if (listener != null && FakeLocationFeeder.stop(listener)) {
+                return null;
+            }
+            return method.invoke(who, args);
+        }
+    }
+
+    @ProxyMethod("getCurrentLocation")
+    public static class GetCurrentLocation extends MethodHook {
+
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            Location fake = FakeLocationFeeder.current();
+            IInterface callback = FakeLocationFeeder.findListener(args, "onLocation");
+            if (fake != null && callback != null) {
+                FakeLocationFeeder.deliver(callback, "onLocation", fake);
+                return null;
+            }
+            return method.invoke(who, args);
         }
     }
 

@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.util
 
+import android.graphics.BitmapFactory
+import android.graphics.Rect
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,13 +19,18 @@ object CloneIcon {
     fun build(userId: Int, pkg: String, original: Drawable?): Drawable? {
         val mask = CloneStore.mask(userId, pkg)
         val color = CloneStore.color(userId, pkg)
-        if (mask == Mask.NONE && color == 0) return original
+        // Il travestimento vince sull'icona scelta.
+        val custom = CloneStore.iconFile(userId, pkg).takeIf { mask == Mask.NONE && it.isFile }
+            ?.let { BitmapFactory.decodeFile(it.path) }
+        if (mask == Mask.NONE && color == 0 && custom == null) return original
 
         val context = App.getContext()
         val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        if (mask == Mask.NONE) {
+        if (custom != null) {
+            canvas.drawBitmap(custom, null, Rect(0, 0, SIZE, SIZE), paint)
+        } else if (mask == Mask.NONE) {
             original?.let {
                 val copy = it.constantState?.newDrawable()?.mutate() ?: it
                 copy.setBounds(0, 0, SIZE, SIZE)

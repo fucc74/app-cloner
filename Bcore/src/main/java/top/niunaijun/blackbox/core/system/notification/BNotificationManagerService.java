@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox.core.system.notification;
 
+import top.niunaijun.blackbox.utils.Slog;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Notification;
@@ -169,28 +170,27 @@ public class BNotificationManagerService extends IBNotificationManagerService.St
     @Override
     public void enqueueNotificationWithTag(int id, String tag, Notification notification, int userId) {
         ProcessRecord processByPid = BProcessManagerService.get().findProcessByPid(Binder.getCallingPid());
-        if (processByPid == null)
+        if (processByPid == null || notification == null)
             return;
-        int notificationId = getNotificationId(userId, id, processByPid.getPackageName());
+        String packageName = processByPid.getPackageName();
+        int notificationId = getNotificationId(userId, id, packageName + tag);
 
+        Notification posted = notification;
         if (BuildCompat.isOreo()) {
-            NotificationOContext notificationOContext = BRNotificationO.get(notification);
-            
-            if (notificationOContext._check_mChannelId() != null) {
-                String blackChannelId = getBlackChannelId(notificationOContext.mChannelId(), userId);
-                notificationOContext._set_mChannelId(blackChannelId);
+            try {
+                posted = CloneNotifications.rebuild(notification, packageName, userId);
+            } catch (Exception e) {
+                Slog.e("BNotificationManagerService", "Cannot rebuild notification of " + packageName + ": " + e);
+                return;
             }
-            
-            if (notificationOContext._check_mGroupKey() != null) {
-                String blackGroupId = getBlackGroupId(notificationOContext.mGroupKey(), userId);
-                notificationOContext._set_mGroupKey(blackGroupId);
-            }
+            if (posted == null)
+                return;
         }
-        NotificationRecord notificationRecord = getNotificationRecord(processByPid.getPackageName(), userId);
+        NotificationRecord notificationRecord = getNotificationRecord(packageName, userId);
         synchronized (notificationRecord.mIds) {
             notificationRecord.mIds.add(notificationId);
         }
-        mRealNotificationManager.notify(notificationId, notification);
+        mRealNotificationManager.notify(notificationId, posted);
     }
 
     @Override
@@ -198,7 +198,7 @@ public class BNotificationManagerService extends IBNotificationManagerService.St
         ProcessRecord processByPid = BProcessManagerService.get().findProcessByPid(Binder.getCallingPid());
         if (processByPid == null)
             return;
-        int notificationId = getNotificationId(userId, id, processByPid.getPackageName());
+        int notificationId = getNotificationId(userId, id, processByPid.getPackageName() + tag);
         mRealNotificationManager.cancel(notificationId);
 
         NotificationRecord notificationRecord = getNotificationRecord(processByPid.getPackageName(), userId);

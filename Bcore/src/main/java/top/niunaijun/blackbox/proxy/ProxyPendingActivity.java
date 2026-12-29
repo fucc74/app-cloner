@@ -25,7 +25,8 @@ public class ProxyPendingActivity extends Activity {
             return;
         pendingActivityRecord.mTarget.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         pendingActivityRecord.mTarget.setExtrasClassLoader(BlackBoxCore.getApplication().getClassLoader());
-        startActivity(pendingActivityRecord.mTarget);
+        // Passa dal motore, così si apre il clone che ha creato la notifica anche se era chiuso.
+        BlackBoxCore.get().startActivity(pendingActivityRecord.mTarget, pendingActivityRecord.mUserId);
     }
 
     public static class P0 extends ProxyPendingActivity {

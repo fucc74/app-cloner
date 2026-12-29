@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.setting
 
+import top.niunaijun.blackboxa.backup.CloudBackupAgent
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -26,6 +27,14 @@ class SettingFragment : PreferenceFragmentCompat() {
         initGms()
 
         initLock()
+
+        findPreference<SwitchPreferenceCompat>("cloud_backup")?.let { preference ->
+            preference.isChecked = CloudBackupAgent.isEnabled(requireContext())
+            preference.setOnPreferenceChangeListener { _, value ->
+                CloudBackupAgent.setEnabled(requireContext(), value as Boolean)
+                true
+            }
+        }
 
         findPreference<Preference>("battery")?.setOnPreferenceClickListener {
             startActivity(

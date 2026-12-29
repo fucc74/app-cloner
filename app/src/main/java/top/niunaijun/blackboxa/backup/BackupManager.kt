@@ -66,6 +66,7 @@ object BackupManager {
                         .put("mask", CloneStore.mask(userId, pkg).name)
                         .put("hidden", CloneStore.isHidden(userId, pkg))
                         .put("disposable", CloneStore.isDisposable(userId, pkg))
+                        .put("locked", CloneStore.isLocked(userId, pkg))
                 )
             }
             spaces.put(
@@ -86,6 +87,13 @@ object BackupManager {
             selected.values.flatten().distinct().filterNot { installedOnPhone(it) }.forEach { pkg ->
                 val apk = BEnvironment.getBaseApkDir(pkg)
                 if (apk.isFile) BackupFiles.addFile(zip, apk, "apk/$pkg.apk")
+            }
+
+            selected.forEach { (userId, packages) ->
+                packages.forEach { pkg ->
+                    val icon = CloneStore.iconFile(userId, pkg)
+                    if (icon.isFile) BackupFiles.addFile(zip, icon, "icon/$userId/$pkg")
+                }
             }
 
             selected.forEach { (userId, packages) ->
@@ -203,6 +211,12 @@ object BackupManager {
                     val parts = entry.name.split('/', limit = 5)
                     if (parts[0] == "apk" && parts.size == 2) {
                         BackupFiles.extract(zip, BackupFiles.resolve(apkDir, parts[1]), false)
+                    } else if (parts[0] == "icon" && parts.size == 3) {
+                        install()
+                        val (_, old, pkg) = parts
+                        if ("$old/$pkg" in ready) {
+                            BackupFiles.extract(zip, CloneStore.iconFile(targets.getValue(old.toInt()), pkg), false)
+                        }
                     } else if (parts[0] == "data" && parts.size == 5 && parts[4].isNotEmpty()) {
                         install()
                         val (_, old, pkg, kind, path) = parts
@@ -222,7 +236,10 @@ object BackupManager {
 
     private fun restoreSettings(userId: Int, pkg: String, clone: JSONObject) {
         val mask = Mask.values().firstOrNull { it.name == clone.getString("mask") } ?: Mask.NONE
+        // Un ripristino non toglie un blocco già impostato.
+        val locked = clone.optBoolean("locked") || CloneStore.isLocked(userId, pkg)
         CloneStore.remove(userId, pkg)
+        CloneStore.setLocked(userId, pkg, locked)
         CloneStore.pending = top.niunaijun.blackboxa.util.CloneOptions(
             clone.getBoolean("disposable"), clone.getBoolean("hidden"), mask
         )

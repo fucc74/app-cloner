@@ -16,6 +16,10 @@ Interfaccia in italiano e inglese, con tema chiaro e scuro.
 - blocco facoltativo con impronta o PIN
 - "Ferma tutti", collegamenti sulla Home, griglia con tutti i cloni
 - backup cifrato e ripristino, di un singolo spazio o di tutto
+- blocco con impronta sul singolo clone e icona presa dalla galleria
+- notifiche col nome del clone, un canale per clone; contenuto nascosto per cloni bloccati, mascherati o nascosti
+- posizione fittizia per le app che usano il servizio di posizione di Android (non quello di Google Play)
+- backup automatico di Android disattivato, attivabile dalle impostazioni
 
 ## Backup
 

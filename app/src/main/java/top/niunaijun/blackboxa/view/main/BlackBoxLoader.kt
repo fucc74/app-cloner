@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.util.CloneStyle
 import android.app.Application
 import android.content.Context
 import android.util.Log
@@ -261,6 +262,9 @@ class BlackBoxLoader {
                                         false
                                     }
                                 }
+
+                                override fun getNotificationStyle(packageName: String, userId: Int) =
+                                    runCatching { CloneStyle.of(context, userId, packageName) }.getOrNull()
 
                                 override fun isDisableFlagSecure(): Boolean {
                                     return try {

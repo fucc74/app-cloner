@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.view.backup
 
+import top.niunaijun.blackboxa.util.CloneLauncher
+import top.niunaijun.blackboxa.view.lock.LockActivity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -54,6 +56,15 @@ class BackupActivity : LoadingActivity() {
         outState.putIntArray(KEY_SELECTED, selected)
     }
 
+    private val unlock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) pickTarget()
+    }
+
+    private fun pickTarget() {
+        val date = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date())
+        createFile.launch("appcloner-$date.acbackup")
+    }
+
     private fun chooseSpaces() {
         work({ BackupManager.spaces() }) { spaces ->
             if (spaces.isEmpty()) {
@@ -66,8 +77,11 @@ class BackupActivity : LoadingActivity() {
                 .setTitle(R.string.backup_what)
                 .setItems(labels.toTypedArray()) { _, index ->
                     selected = if (index == 0) ids.toIntArray() else intArrayOf(ids[index - 1])
-                    val date = SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US).format(Date())
-                    createFile.launch("appcloner-$date.acbackup")
+                    // Il file contiene i dati dei cloni: se ce n'è uno bloccato serve l'impronta.
+                    val needsAuth = selected.any { id ->
+                        spaces[id].orEmpty().any { CloneLauncher.needsAuth(id, it) }
+                    }
+                    if (needsAuth) unlock.launch(LockActivity.intent(this)) else pickTarget()
                 }
                 .show()
         }

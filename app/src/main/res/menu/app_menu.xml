@@ -7,6 +7,10 @@
 
     <item android:id="@+id/app_mask" android:title="@string/app_mask"/>
 
+    <item android:id="@+id/app_icon" android:title="@string/app_icon"/>
+
+    <item android:id="@+id/app_lock_clone" android:title="@string/app_lock_clone"/>
+
     <item android:id="@+id/app_hide" android:title="@string/app_hide"/>
 
     <item android:id="@+id/app_clear" android:title="@string/app_clear"/>

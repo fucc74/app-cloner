@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.apps
 
+import top.niunaijun.blackboxa.view.clones.CloneActionActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -347,6 +348,9 @@ class AppsFragment : Fragment() {
                         if (CloneStore.isHidden(userID, data.packageName)) {
                             it.menu.findItem(R.id.app_hide).setTitle(R.string.app_unhide)
                         }
+                        if (CloneStore.isLocked(userID, data.packageName)) {
+                            it.menu.findItem(R.id.app_lock_clone).setTitle(R.string.app_unlock_clone)
+                        }
                         it.setOnMenuItemClickListener { item ->
                             try {
                                 when (item.itemId) {
@@ -374,6 +378,14 @@ class AppsFragment : Fragment() {
                                             reload()
                                         }
                                     }
+
+                                    R.id.app_icon -> CloneActionActivity.start(
+                                        requireContext(), CloneActionActivity.ACTION_ICON, userID, data.packageName
+                                    )
+
+                                    R.id.app_lock_clone -> CloneActionActivity.start(
+                                        requireContext(), CloneActionActivity.ACTION_LOCK, userID, data.packageName
+                                    )
 
                                     R.id.app_hide -> {
                                         CloneStore.setHidden(userID, data.packageName, !CloneStore.isHidden(userID, data.packageName))
@@ -466,6 +478,12 @@ class AppsFragment : Fragment() {
         } catch (e: Exception) {
             Log.e(TAG, "Error in initData: ${e.message}")
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // L'icona di un clone può essere cambiata in un'altra schermata.
+        reload()
     }
 
     override fun onStop() {

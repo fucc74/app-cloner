@@ -132,4 +132,15 @@
     <string name="running_short">attiva</string>
     <string name="battery">Notifiche: togli i limiti di batteria</string>
     <string name="battery_summary">Apre le impostazioni di sistema: scegli Batteria, poi Senza restrizioni</string>
+    <string name="app_icon">Icona personalizzata</string>
+    <string name="icon_choose">Scegli un\'immagine</string>
+    <string name="icon_reset">Ripristina icona originale</string>
+    <string name="icon_error">Immagine non utilizzabile</string>
+    <string name="app_lock_clone">Blocca con impronta</string>
+    <string name="app_unlock_clone">Togli il blocco</string>
+    <string name="clone_locked">Clone bloccato</string>
+    <string name="clone_unlocked">Blocco rimosso</string>
+    <string name="notification_hidden">Nuova notifica</string>
+    <string name="cloud_backup">Backup automatico di Android</string>
+    <string name="cloud_backup_summary">Spento: i dati dei cloni non vengono copiati su Google né su un nuovo telefono</string>
 </resources>

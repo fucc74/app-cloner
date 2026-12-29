@@ -115,6 +115,9 @@ class ClonesActivity : BaseActivity() {
         if (CloneStore.isHidden(clone.userId, clone.packageName)) {
             menu.menu.findItem(R.id.app_hide).setTitle(R.string.app_unhide)
         }
+        if (CloneStore.isLocked(clone.userId, clone.packageName)) {
+            menu.menu.findItem(R.id.app_lock_clone).setTitle(R.string.app_unlock_clone)
+        }
         menu.setOnMenuItemClickListener { item ->
             val userId = clone.userId
             val pkg = clone.packageName
@@ -125,6 +128,8 @@ class ClonesActivity : BaseActivity() {
                     CloneStore.setMask(userId, pkg, it)
                     load()
                 }
+                R.id.app_icon -> CloneActionActivity.start(this, CloneActionActivity.ACTION_ICON, userId, pkg)
+                R.id.app_lock_clone -> CloneActionActivity.start(this, CloneActionActivity.ACTION_LOCK, userId, pkg)
                 R.id.app_hide -> {
                     CloneStore.setHidden(userId, pkg, !CloneStore.isHidden(userId, pkg))
                     load()

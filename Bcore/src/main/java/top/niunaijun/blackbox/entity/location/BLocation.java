@@ -1,6 +1,7 @@
 
 package top.niunaijun.blackbox.entity.location;
 
+import android.os.SystemClock;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Bundle;
@@ -97,6 +98,7 @@ public class BLocation implements Parcelable {
         location.setBearing(mBearing);
         location.setAccuracy(40f);
         location.setTime(System.currentTimeMillis());
+        location.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
         Bundle extraBundle = new Bundle();
         
         int satelliteCount = 10;

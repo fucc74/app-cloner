@@ -24,10 +24,7 @@ object ShortcutUtil {
 
         if (ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
             val labelName = CloneNames.get(userID, info.packageName) ?: (info.name + userID)
-            val intent = Intent(context, ShortcutActivity::class.java)
-                .setAction(Intent.ACTION_MAIN)
-                .putExtra("pkg", info.packageName)
-                .putExtra("userId", userID)
+            val intent = ShortcutActivity.intent(context, userID, info.packageName)
             MaterialDialog(context).show {
                 title(res = R.string.app_shortcut)
                 input(

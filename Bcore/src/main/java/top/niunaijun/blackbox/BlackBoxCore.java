@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox;
 
+import top.niunaijun.blackbox.app.configuration.CloneNotificationStyle;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.Application;
@@ -1018,6 +1019,10 @@ public class BlackBoxCore extends ClientConfiguration {
         return BRActivityThread.get().currentActivityThread();
     }
 
+    public CloneNotificationStyle getNotificationStyle(String packageName, int userId) {
+        return mClientConfiguration.getNotificationStyle(packageName, userId);
+    }
+
     public void startActivity(Intent intent, int userId) {
         if (mClientConfiguration.isEnableLauncherActivity()) {
             LauncherActivity.launch(intent, userId);
@@ -1137,7 +1142,7 @@ public class BlackBoxCore extends ClientConfiguration {
         try {
             
             if (packageName.equals(getHostPkg())) {
-                return new InstallResult().installError("Cannot clone BlackBox app from within BlackBox. This would create infinite recursion and is not allowed for security reasons.");
+                return new InstallResult().installError("App Cloner cannot clone itself.");
             }
             
             PackageInfo packageInfo = getPackageManager().getPackageInfo(packageName, 0);
@@ -1155,7 +1160,7 @@ public class BlackBoxCore extends ClientConfiguration {
             if (packageInfo != null) {
                 String packageName = packageInfo.packageName;
                 if (packageName.equals(getHostPkg())) {
-                    return new InstallResult().installError("Cannot clone BlackBox app from within BlackBox. This would create infinite recursion and is not allowed for security reasons.");
+                    return new InstallResult().installError("App Cloner cannot clone itself.");
                 }
             }
         } catch (Exception e) {

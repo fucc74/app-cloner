@@ -13,6 +13,13 @@
             app:summary="@string/app_lock_summary"
             app:iconSpaceReserved="false" />
 
+        <SwitchPreferenceCompat
+            app:key="cloud_backup"
+            app:persistent="false"
+            app:title="@string/cloud_backup"
+            app:summary="@string/cloud_backup_summary"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

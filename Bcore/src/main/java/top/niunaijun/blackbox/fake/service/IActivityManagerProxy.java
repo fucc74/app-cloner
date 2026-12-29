@@ -510,6 +510,9 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                         Intent shadow = new Intent();
                         shadow.setComponent(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyPendingActivity(BActivityThread.getAppPid())));
                         ProxyPendingRecord.saveStub(shadow, intent, BActivityThread.getUserId());
+                        // Gli extra non distinguono i PendingIntent: senza questo due cloni si sovrascrivono.
+                        shadow.setAction("clone." + BActivityThread.getUserId() + "."
+                                + BActivityThread.getAppPackageName() + "." + intent.filterHashCode());
                         intents[i] = shadow;
                         break;
                 }
@@ -769,7 +772,7 @@ public class IActivityManagerProxy extends ClassInvocationStub {
     public static class getCurrentUser extends MethodHook {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
-            Object blackBox = BRUserInfo.get()._new(BActivityThread.getUserId(), "BlackBox", BRUserInfo.get().FLAG_PRIMARY());
+            Object blackBox = BRUserInfo.get()._new(BActivityThread.getUserId(), "User", BRUserInfo.get().FLAG_PRIMARY());
             return blackBox;
         }
     }

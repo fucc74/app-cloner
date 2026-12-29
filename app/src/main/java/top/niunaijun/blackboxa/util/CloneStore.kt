@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.util
 
+import java.io.File
 import android.graphics.Color
 import top.niunaijun.blackboxa.R
 import top.niunaijun.blackboxa.app.AppManager
@@ -39,6 +40,15 @@ object CloneStore {
     fun setHidden(userId: Int, pkg: String, value: Boolean) =
         prefs.edit().putBoolean(key("Hidden", userId, pkg), value).apply()
 
+    fun isLocked(userId: Int, pkg: String) = prefs.getBoolean(key("Locked", userId, pkg), false)
+
+    fun setLocked(userId: Int, pkg: String, value: Boolean) =
+        prefs.edit().putBoolean(key("Locked", userId, pkg), value).apply()
+
+    /** Icona scelta dalla galleria; il file esiste solo se ne è stata scelta una. */
+    fun iconFile(userId: Int, pkg: String) =
+        File(top.niunaijun.blackboxa.app.App.getContext().filesDir, "icons/${userId}_$pkg.png")
+
     fun color(userId: Int, pkg: String) = prefs.getInt(key("Color", userId, pkg), 0)
 
     fun setColor(userId: Int, pkg: String, color: Int) =
@@ -72,8 +82,9 @@ object CloneStore {
 
     fun remove(userId: Int, pkg: String) {
         val editor = prefs.edit()
-        listOf("Disposable", "Hidden", "Color", "Mask").forEach { editor.remove(key(it, userId, pkg)) }
+        listOf("Disposable", "Hidden", "Color", "Mask", "Locked").forEach { editor.remove(key(it, userId, pkg)) }
         editor.apply()
+        iconFile(userId, pkg).delete()
         CloneNames.remove(userId, pkg)
     }
 }
