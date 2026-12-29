@@ -31,6 +31,12 @@
         app:title="@string/cat_clones"
         app:iconSpaceReserved="false">
 
+        <Preference
+            android:key="battery"
+            app:title="@string/battery"
+            app:summary="@string/battery_summary"
+            app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
             app:key="daemon_enable"
             app:title="@string/daemon_enable"

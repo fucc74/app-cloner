@@ -109,4 +109,27 @@
     <string name="mask_calculator">Calcolatrice</string>
     <string name="mask_notes">Note</string>
     <string name="mask_weather">Meteo</string>
+    <string name="backup_title">Backup e ripristino</string>
+    <string name="backup_explain">I backup sono cifrati con la tua password e salvati dove scegli tu. Non viene inviato nulla.\n\nDopo una reinstallazione, o su un altro telefono, alcune app potrebbero comunque chiedere di rifare il login. Gli account Google aggiunti dentro uno spazio non sono inclusi.</string>
+    <string name="backup_create">Crea backup</string>
+    <string name="backup_restore">Ripristina da file</string>
+    <string name="backup_what">Cosa salvare</string>
+    <string name="backup_all">Tutto</string>
+    <string name="password">Password</string>
+    <string name="password_repeat">Ripeti la password</string>
+    <string name="password_hint">Almeno 8 caratteri. Se la dimentichi il backup non si può aprire.</string>
+    <string name="password_short">Almeno 8 caratteri</string>
+    <string name="password_mismatch">Le password non coincidono</string>
+    <string name="backup_done">Backup creato. I cloni sono stati fermati.</string>
+    <string name="backup_bad_password">Password errata o file danneggiato</string>
+    <string name="backup_error">Operazione non riuscita. Controlla lo spazio libero e riprova; \"Salva log\" nelle impostazioni aiuta a capire la causa.</string>
+    <string name="restore_title">Ripristinare questo backup?</string>
+    <string name="restore_warning">\"Nuovi spazi\" non tocca quello che hai. \"Sovrascrivi\" sostituisce i dati delle stesse app negli stessi spazi.</string>
+    <string name="restore_new">Nuovi spazi</string>
+    <string name="restore_overwrite">Sovrascrivi</string>
+    <string name="restore_done">Cloni ripristinati: %d</string>
+    <string name="restore_failed_apps">Non ripristinate (installale sul telefono e riprova): %s</string>
+    <string name="running_short">attiva</string>
+    <string name="battery">Notifiche: togli i limiti di batteria</string>
+    <string name="battery_summary">Apre le impostazioni di sistema: scegli Batteria, poi Senza restrizioni</string>
 </resources>

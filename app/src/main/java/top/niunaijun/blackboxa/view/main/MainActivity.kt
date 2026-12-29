@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.view.backup.BackupActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -420,6 +421,7 @@ class MainActivity : LoadingActivity() {
                     startActivity(Intent(this, ClonesActivity::class.java))
                 }
                 R.id.main_rename_space -> renameSpace()
+                R.id.main_backup -> startActivity(Intent(this, BackupActivity::class.java))
                 R.id.main_stop_all -> lifecycleScope.launch {
                     withContext(Dispatchers.IO) { CloneLauncher.stopAll() }
                     toast(R.string.all_stopped)

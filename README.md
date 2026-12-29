@@ -15,6 +15,13 @@ Interfaccia in italiano e inglese, con tema chiaro e scuro.
 - cloni nascosti e cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
 - blocco facoltativo con impronta o PIN
 - "Ferma tutti", collegamenti sulla Home, griglia con tutti i cloni
+- backup cifrato e ripristino, di un singolo spazio o di tutto
+
+## Backup
+
+File cifrato con AES-256-GCM, chiave ricavata dalla password con PBKDF2. Non viene inviato nulla. Le chiavi custodite dalle app nel Keystore di Android non sono esportabili: dopo una reinstallazione o su un altro telefono può servire rifare il login. Gli account Google aggiunti dentro uno spazio non sono inclusi.
+
+Test: `./gradlew :app:testDebugUnitTest`
 
 ## Compilazione
 

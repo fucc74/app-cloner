@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.clones
 
+import top.niunaijun.blackbox.fake.frameworks.BActivityManager
 import androidx.appcompat.widget.PopupMenu
 import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.util.CloneDialogs
@@ -81,16 +82,20 @@ class ClonesActivity : BaseActivity() {
                     info.packageName,
                     CloneNames.get(user.id, info.packageName)
                         ?: runCatching { pm.getApplicationLabel(info).toString() }.getOrDefault(info.packageName),
-                    if (CloneStore.isDisposable(user.id, info.packageName)) {
-                        "$userName · ${getString(R.string.disposable_short)}"
-                    } else {
-                        userName
-                    },
+                    listOfNotNull(
+                        userName,
+                        getString(R.string.disposable_short).takeIf { CloneStore.isDisposable(user.id, info.packageName) },
+                        getString(R.string.running_short).takeIf { isRunning(user.id, info.packageName) }
+                    ).joinToString(" · "),
                     CloneIcon.build(user.id, info.packageName, runCatching { pm.getApplicationIcon(info) }.getOrNull())
                 )
             }
         }.sortedWith(compareBy({ it.name.lowercase() }, { it.userId }))
     }
+
+    private fun isRunning(userId: Int, pkg: String) = runCatching {
+        BActivityManager.get().getRunningAppProcesses(pkg, userId).mAppProcessInfoList.isNotEmpty()
+    }.getOrDefault(false)
 
     private fun launchClone(clone: Clone) {
         lifecycleScope.launch {
@@ -127,6 +132,7 @@ class ClonesActivity : BaseActivity() {
                 R.id.app_stop -> lifecycleScope.launch {
                     withContext(Dispatchers.IO) { CloneLauncher.stop(userId, pkg) }
                     toast(getString(R.string.is_stop, clone.name))
+                    load()
                 }
                 R.id.app_shortcut -> ShortcutUtil.createShortcut(
                     this, userId, AppInfo(clone.name, clone.icon, pkg, "", false)

@@ -109,4 +109,27 @@
     <string name="mask_calculator">Calculator</string>
     <string name="mask_notes">Notes</string>
     <string name="mask_weather">Weather</string>
+    <string name="backup_title">Backup and restore</string>
+    <string name="backup_explain">Backups are encrypted with your password and saved wherever you choose. Nothing is uploaded.\n\nAfter reinstalling, or on another phone, some apps may still ask you to sign in again. Google accounts added inside a space are not included.</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore from file</string>
+    <string name="backup_what">What to back up</string>
+    <string name="backup_all">Everything</string>
+    <string name="password">Password</string>
+    <string name="password_repeat">Repeat password</string>
+    <string name="password_hint">At least 8 characters. If you forget it the backup cannot be opened.</string>
+    <string name="password_short">At least 8 characters</string>
+    <string name="password_mismatch">Passwords do not match</string>
+    <string name="backup_done">Backup created. The clones have been stopped.</string>
+    <string name="backup_bad_password">Wrong password or damaged file</string>
+    <string name="backup_error">Operation failed. Check free space and try again; \"Save log\" in Settings helps find the cause.</string>
+    <string name="restore_title">Restore this backup?</string>
+    <string name="restore_warning">\"New spaces\" keeps what you have. \"Overwrite\" replaces the data of the same apps in the same spaces.</string>
+    <string name="restore_new">New spaces</string>
+    <string name="restore_overwrite">Overwrite</string>
+    <string name="restore_done">Clones restored: %d</string>
+    <string name="restore_failed_apps">Not restored (install them on the phone and try again): %s</string>
+    <string name="running_short">running</string>
+    <string name="battery">Notifications: remove battery limits</string>
+    <string name="battery_summary">Opens the system settings: choose Battery, then Unrestricted</string>
 </resources>

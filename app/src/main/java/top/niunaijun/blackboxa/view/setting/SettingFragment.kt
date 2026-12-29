@@ -1,5 +1,8 @@
 package top.niunaijun.blackboxa.view.setting
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.app.Activity
 import androidx.preference.SwitchPreferenceCompat
 import top.niunaijun.blackboxa.view.lock.AppLock
@@ -23,6 +26,16 @@ class SettingFragment : PreferenceFragmentCompat() {
         initGms()
 
         initLock()
+
+        findPreference<Preference>("battery")?.setOnPreferenceClickListener {
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", requireContext().packageName, null)
+                )
+            )
+            true
+        }
 
         findPreference<Preference>("save_log")?.setOnPreferenceClickListener {
             saveLog.launch("appcloner-log.txt")

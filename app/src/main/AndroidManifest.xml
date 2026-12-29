@@ -43,6 +43,9 @@
         <activity android:name=".view.list.ListActivity" />
         <activity android:name=".view.clones.ClonesActivity" />
         <activity android:name=".view.lock.LockActivity" />
+        <activity
+            android:name=".view.backup.BackupActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <activity android:name=".view.fake.FakeManagerActivity" />
 
         <activity
