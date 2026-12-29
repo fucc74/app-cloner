@@ -70,4 +70,8 @@
     <string name="all_clones">All clones</string>
     <string name="app_rename">Rename</string>
     <string name="no_clones">No cloned apps yet</string>
+    <string name="save_log">Save log</string>
+    <string name="save_log_summary">Save a diagnostic file. Nothing is uploaded</string>
+    <string name="log_saved">Log saved</string>
+    <string name="log_failed">Could not save the log</string>
 </resources>

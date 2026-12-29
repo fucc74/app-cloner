@@ -3,4 +3,8 @@
     <string name="all_clones">Tutti i cloni</string>
     <string name="app_rename">Rinomina</string>
     <string name="no_clones">Nessuna app clonata</string>
+    <string name="save_log">Salva log</string>
+    <string name="save_log_summary">Salva un file di diagnostica. Non viene inviato nulla</string>
+    <string name="log_saved">Log salvato</string>
+    <string name="log_failed">Impossibile salvare il log</string>
 </resources>

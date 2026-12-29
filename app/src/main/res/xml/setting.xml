@@ -7,6 +7,11 @@
     <PreferenceCategory app:title="@string/other">
 
         <Preference
+                android:key="save_log"
+                android:title="@string/save_log"
+                android:summary="@string/save_log_summary" />
+
+        <Preference
                 android:key="gms_manager"
                 android:title="@string/gms_manager"
                 android:summary="@string/jump_gms"/>

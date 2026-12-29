@@ -1,6 +1,8 @@
 package top.niunaijun.blackboxa.view.setting
 
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlin.concurrent.thread
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import top.niunaijun.blackbox.BlackBoxCore
@@ -15,6 +17,11 @@ class SettingFragment : PreferenceFragmentCompat() {
         setPreferencesFromResource(R.xml.setting, rootKey)
 
         initGms()
+
+        findPreference<Preference>("save_log")?.setOnPreferenceClickListener {
+            saveLog.launch("appcloner-log.txt")
+            true
+        }
 
         invalidHideState {
             val rootHidePreference: Preference = (findPreference("root_hide")!!)
@@ -44,6 +51,23 @@ class SettingFragment : PreferenceFragmentCompat() {
             disableFlagSecurePreference
         }
     }
+
+    /** Salva il logcat in un file scelto dall'utente. Non viene inviato nulla. */
+    private val saveLog =
+        registerForActivityResult(ActivityResultContracts.CreateDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val resolver = requireContext().applicationContext.contentResolver
+            thread {
+                val result = runCatching {
+                    val process = ProcessBuilder("logcat", "-d", "-v", "threadtime")
+                        .redirectErrorStream(true).start()
+                    resolver.openOutputStream(uri)!!.use { process.inputStream.copyTo(it) }
+                }
+                activity?.runOnUiThread {
+                    toast(if (result.isSuccess) R.string.log_saved else R.string.log_failed)
+                }
+            }
+        }
 
     private fun initGms() {
         val gmsManagerPreference: Preference = (findPreference("gms_manager")!!)
