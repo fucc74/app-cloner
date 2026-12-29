@@ -748,7 +748,8 @@ public class IActivityManagerProxy extends ClassInvocationStub {
             
             for (int i = args.length - 1; i >= 0; i--) {
                 if (args[i] instanceof Integer) {
-                    args[i] = 0; 
+                    // Con target 34+ il tipo 0 viene rifiutato: -1 usa quello del manifest.
+                    args[i] = BlackBoxCore.getContext().getApplicationInfo().targetSdkVersion >= 34 ? -1 : 0;
                     break;
                 }
             }

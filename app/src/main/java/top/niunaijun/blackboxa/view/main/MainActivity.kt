@@ -42,6 +42,7 @@ class MainActivity : LoadingActivity() {
         private const val TAG = "MainActivity"
         private const val STORAGE_PERMISSION_REQUEST_CODE = 1001
         private const val VPN_PERMISSION_REQUEST_CODE = 1002
+        private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 1003
 
         fun start(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
@@ -70,6 +71,8 @@ class MainActivity : LoadingActivity() {
 
             
             checkVpnPermission()
+
+            checkNotificationPermission()
 
             try {
                 BlackBoxCore.get().onAfterMainActivityOnCreate(this)
@@ -111,6 +114,12 @@ class MainActivity : LoadingActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error checking storage permission: ${e.message}")
+        }
+    }
+
+    private fun checkNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && applicationInfo.targetSdkVersion >= 33) {
+            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), NOTIFICATION_PERMISSION_REQUEST_CODE)
         }
     }
 

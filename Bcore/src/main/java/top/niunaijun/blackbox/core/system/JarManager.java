@@ -190,6 +190,7 @@ public class JarManager {
             
             
             JarUtils.copyFileWithProgress(inputStream, targetFile, jarName);
+            targetFile.setReadOnly();
             
         } finally {
             if (inputStream != null) {

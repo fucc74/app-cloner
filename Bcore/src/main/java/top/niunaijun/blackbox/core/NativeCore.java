@@ -159,7 +159,7 @@ public class NativeCore {
             java.io.FileOutputStream fos = new java.io.FileOutputStream(tempDexFile);
             fos.write(emptyDexBytes);
             fos.close();
-            
+            tempDexFile.setReadOnly();
             
             DexFile dexFile = new DexFile(tempDexFile);
             List<Long> cookies = DexFileCompat.getCookies(dexFile);

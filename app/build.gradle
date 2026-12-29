@@ -9,9 +9,12 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     ndkVersion = "29.0.13846066"
     defaultConfig {
-        applicationId "com.gifwebsolutions.appcloner"
+        // -Ptarget36 crea l'app di prova "App Cloner Test", installabile accanto a quella normale.
+        def target36 = project.hasProperty("target36")
+        applicationId "com.gifwebsolutions.appcloner" + (target36 ? ".test" : "")
+        manifestPlaceholders = [appLabel: target36 ? "App Cloner Test" : "@string/app_name"]
         minSdk rootProject.ext.minSdk
-        targetSdk rootProject.ext.targetSdkVersion
+        targetSdk target36 ? 36 : rootProject.ext.targetSdkVersion
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionName
 
