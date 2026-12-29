@@ -1,2 +1,20 @@
 # app-cloner
-istanze multiple su android
+
+Più istanze della stessa app Android, senza root e senza pubblicità. Ogni istanza ha i propri dati e mantiene login e sessione.
+
+## Stato
+
+In sviluppo. Il motore è importato ma non ancora compilato né provato su un dispositivo.
+
+## Motore e crediti
+
+Basato su [NewBlackbox](https://github.com/ALEX5402/NewBlackbox) (commit 89b5983), a sua volta derivato da BlackBox, VirtualApp e VirtualAPK. Hook nativi: Dobby, xDL. Riflessione: BlackReflection, FreeReflection.
+
+Modifiche rispetto all'originale:
+
+- rimosso l'invio automatico di logcat e dati del dispositivo a un server esterno
+- rimossi i link al gruppo Telegram e al repository originale
+
+## Licenza
+
+AGPL-3.0 (vedi `LICENSE`). Il codice importato da NewBlackbox è distribuito sotto Apache-2.0 (vedi `LICENSE-APACHE`).
