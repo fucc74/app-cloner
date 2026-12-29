@@ -21,6 +21,7 @@ Basato su [NewBlackbox](https://github.com/ALEX5402/NewBlackbox) (commit 89b5983
 Modifiche rispetto all'originale:
 
 - rimosso l'invio automatico di logcat e dati del dispositivo a un server esterno
+- rimossi i permessi su SMS, registro chiamate e log di sistema, che facevano bloccare l'installazione da Play Protect
 - rimossi i link al gruppo Telegram e al repository originale
 
 ## Licenza
