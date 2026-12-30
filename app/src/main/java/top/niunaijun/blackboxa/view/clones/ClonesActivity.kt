@@ -14,7 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,7 +30,7 @@ import top.niunaijun.blackboxa.util.inflate
 import top.niunaijun.blackboxa.util.toast
 import top.niunaijun.blackboxa.view.base.BaseActivity
 
-/** Tutti i cloni di tutti gli utenti in un'unica griglia. */
+/** Tutti i cloni di tutti gli utenti in un'unica lista, con le note. */
 class ClonesActivity : BaseActivity() {
 
     private data class Clone(
@@ -38,7 +38,8 @@ class ClonesActivity : BaseActivity() {
         val packageName: String,
         val name: String,
         val userName: String,
-        val icon: Drawable?
+        val icon: Drawable?,
+        val note: String
     )
 
     private val viewBinding: ActivityClonesBinding by inflate()
@@ -51,7 +52,7 @@ class ClonesActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         setContentView(viewBinding.root)
         initToolbar(viewBinding.toolbarLayout.toolbar, R.string.all_clones, true)
-        viewBinding.recyclerView.layoutManager = GridLayoutManager(this, 4)
+        viewBinding.recyclerView.layoutManager = LinearLayoutManager(this)
         viewBinding.recyclerView.adapter = adapter
     }
 
@@ -87,10 +88,16 @@ class ClonesActivity : BaseActivity() {
                         getString(R.string.disposable_short).takeIf { CloneStore.isDisposable(user.id, info.packageName) },
                         getString(R.string.running_short).takeIf { isRunning(user.id, info.packageName) }
                     ).joinToString(" · "),
-                    CloneIcon.build(user.id, info.packageName, runCatching { pm.getApplicationIcon(info) }.getOrNull())
+                    CloneIcon.build(user.id, info.packageName, runCatching { pm.getApplicationIcon(info) }.getOrNull()),
+                    visibleNote(user.id, info.packageName)
                 )
             }
         }.sortedWith(compareBy({ it.name.lowercase() }, { it.userId }))
+    }
+
+    private fun visibleNote(userId: Int, pkg: String): String {
+        val note = CloneStore.note(userId, pkg)
+        return if (note.isNotEmpty() && CloneStore.isLocked(userId, pkg)) getString(R.string.note_protected) else note
     }
 
     private fun isRunning(userId: Int, pkg: String) = runCatching {
@@ -128,6 +135,7 @@ class ClonesActivity : BaseActivity() {
                     CloneStore.setMask(userId, pkg, it)
                     load()
                 }
+                R.id.app_note -> CloneActionActivity.start(this, CloneActionActivity.ACTION_NOTE, userId, pkg)
                 R.id.app_icon -> CloneActionActivity.start(this, CloneActionActivity.ACTION_ICON, userId, pkg)
                 R.id.app_lock_clone -> CloneActionActivity.start(this, CloneActionActivity.ACTION_LOCK, userId, pkg)
                 R.id.app_hide -> {
@@ -162,6 +170,8 @@ class ClonesActivity : BaseActivity() {
             holder.binding.icon.setImageDrawable(clone.icon)
             holder.binding.name.text = clone.name
             holder.binding.user.text = clone.userName
+            holder.binding.note.text = clone.note
+            holder.binding.note.visibility = if (clone.note.isEmpty()) View.GONE else View.VISIBLE
             holder.itemView.setOnClickListener { launchClone(clone) }
             holder.itemView.setOnLongClickListener {
                 showMenu(it, clone)

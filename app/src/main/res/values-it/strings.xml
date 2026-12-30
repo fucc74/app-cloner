@@ -143,4 +143,7 @@
     <string name="notification_hidden">Nuova notifica</string>
     <string name="cloud_backup">Backup automatico di Android</string>
     <string name="cloud_backup_summary">Spento: i dati dei cloni non vengono copiati su Google né su un nuovo telefono</string>
+    <string name="app_note">Nota</string>
+    <string name="note_hint">A cosa serve questo clone?</string>
+    <string name="note_protected">Nota protetta</string>
 </resources>

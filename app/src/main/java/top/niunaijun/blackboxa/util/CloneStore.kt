@@ -49,6 +49,11 @@ object CloneStore {
     fun iconFile(userId: Int, pkg: String) =
         File(top.niunaijun.blackboxa.app.App.getContext().filesDir, "icons/${userId}_$pkg.png")
 
+    fun note(userId: Int, pkg: String) = prefs.getString(key("Note", userId, pkg), "").orEmpty()
+
+    fun setNote(userId: Int, pkg: String, note: String) =
+        prefs.edit().putString(key("Note", userId, pkg), note.trim()).apply()
+
     fun color(userId: Int, pkg: String) = prefs.getInt(key("Color", userId, pkg), 0)
 
     fun setColor(userId: Int, pkg: String, color: Int) =
@@ -82,7 +87,7 @@ object CloneStore {
 
     fun remove(userId: Int, pkg: String) {
         val editor = prefs.edit()
-        listOf("Disposable", "Hidden", "Color", "Mask", "Locked").forEach { editor.remove(key(it, userId, pkg)) }
+        listOf("Disposable", "Hidden", "Color", "Mask", "Locked", "Note").forEach { editor.remove(key(it, userId, pkg)) }
         editor.apply()
         iconFile(userId, pkg).delete()
         CloneNames.remove(userId, pkg)

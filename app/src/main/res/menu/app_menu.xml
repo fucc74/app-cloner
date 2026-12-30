@@ -3,6 +3,8 @@
 
     <item android:id="@+id/app_rename" android:title="@string/app_rename"/>
 
+    <item android:id="@+id/app_note" android:title="@string/app_note"/>
+
     <item android:id="@+id/app_color" android:title="@string/app_color"/>
 
     <item android:id="@+id/app_mask" android:title="@string/app_mask"/>

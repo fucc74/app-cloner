@@ -12,8 +12,8 @@ Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno s
 
 **Cloni**
 - più spazi, con più copie della stessa app
-- griglia con tutti i cloni, con lo stato di quelli in esecuzione
-- nome, colore e icona personalizzabili (anche una foto dalla galleria)
+- lista di tutti i cloni, con lo stato di quelli in esecuzione e una nota breve per ciascuno
+- nome, colore, icona personalizzabili (anche una foto dalla galleria)
 - collegamenti sulla schermata Home, "Ferma tutti"
 - cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
 
@@ -32,7 +32,7 @@ Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno s
 
 È in sviluppo. **Provato** su Android 17 (Samsung): installazione, più copie della stessa app, login che restano.
 
-**Compilato ma non ancora provato su telefono:** blocco con impronta, maschere, cloni nascosti e usa e getta, backup e ripristino con app vere, notifiche, icona personalizzata, posizione fittizia. I test automatici coprono solo cifratura e lettura dei file di backup.
+**Compilato ma non ancora provato su telefono:** blocco con impronta, maschere, cloni nascosti e usa e getta, backup e ripristino con app vere, notifiche, icona personalizzata, posizione fittizia, lista con le note. I test automatici coprono solo cifratura e lettura dei file di backup.
 
 L'app può essere installata da Android 5.0, ma le altre versioni non sono state provate.
 

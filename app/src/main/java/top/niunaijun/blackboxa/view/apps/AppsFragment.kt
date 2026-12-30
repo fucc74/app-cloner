@@ -379,6 +379,10 @@ class AppsFragment : Fragment() {
                                         }
                                     }
 
+                                    R.id.app_note -> CloneActionActivity.start(
+                                        requireContext(), CloneActionActivity.ACTION_NOTE, userID, data.packageName
+                                    )
+
                                     R.id.app_icon -> CloneActionActivity.start(
                                         requireContext(), CloneActionActivity.ACTION_ICON, userID, data.packageName
                                     )

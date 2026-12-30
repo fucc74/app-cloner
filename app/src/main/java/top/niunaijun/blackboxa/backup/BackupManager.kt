@@ -65,6 +65,7 @@ object BackupManager {
                         .put("color", CloneStore.color(userId, pkg))
                         .put("mask", CloneStore.mask(userId, pkg).name)
                         .put("hidden", CloneStore.isHidden(userId, pkg))
+                        .put("note", CloneStore.note(userId, pkg))
                         .put("disposable", CloneStore.isDisposable(userId, pkg))
                         .put("locked", CloneStore.isLocked(userId, pkg))
                 )
@@ -240,6 +241,7 @@ object BackupManager {
         val locked = clone.optBoolean("locked") || CloneStore.isLocked(userId, pkg)
         CloneStore.remove(userId, pkg)
         CloneStore.setLocked(userId, pkg, locked)
+        CloneStore.setNote(userId, pkg, clone.optString("note"))
         CloneStore.pending = top.niunaijun.blackboxa.util.CloneOptions(
             clone.getBoolean("disposable"), clone.getBoolean("hidden"), mask
         )

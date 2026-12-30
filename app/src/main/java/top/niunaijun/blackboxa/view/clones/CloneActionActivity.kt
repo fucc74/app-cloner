@@ -1,5 +1,10 @@
 package top.niunaijun.blackboxa.view.clones
 
+import android.text.InputFilter
+import android.text.InputType
+import android.widget.EditText
+import android.widget.FrameLayout
+import top.niunaijun.blackboxa.util.CloneLauncher
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -27,8 +32,13 @@ class CloneActionActivity : AppCompatActivity() {
 
     private val userId get() = intent.getIntExtra(EXTRA_USER, 0)
     private val pkg get() = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
+    private val action get() = intent.getStringExtra(EXTRA_ACTION)
 
     private val unlock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK && action == ACTION_NOTE) {
+            editNote()
+            return@registerForActivityResult
+        }
         if (it.resultCode == RESULT_OK) {
             val locked = !CloneStore.isLocked(userId, pkg)
             CloneStore.setLocked(userId, pkg, locked)
@@ -50,7 +60,10 @@ class CloneActionActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
-        if (intent.getStringExtra(EXTRA_ACTION) == ACTION_LOCK) {
+        if (action == ACTION_NOTE) {
+            // La nota di un clone bloccato si legge e si modifica solo dopo l'impronta.
+            if (CloneLauncher.needsAuth(userId, pkg)) unlock.launch(LockActivity.intent(this)) else editNote()
+        } else if (action == ACTION_LOCK) {
             if (AppLock.isAvailable()) {
                 unlock.launch(LockActivity.intent(this))
             } else {
@@ -72,6 +85,30 @@ class CloneActionActivity : AppCompatActivity() {
         } else {
             pickImage.launch("image/*")
         }
+    }
+
+    private fun editNote() {
+        val input = EditText(this).apply {
+            setText(CloneStore.note(userId, pkg))
+            setHint(R.string.note_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                    InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            maxLines = 4
+            filters = arrayOf(InputFilter.LengthFilter(MAX_NOTE))
+            setSelection(text.length)
+        }
+        val padding = (24 * resources.displayMetrics.density).toInt()
+        val layout = FrameLayout(this).apply {
+            setPadding(padding, 0, padding, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.app_note)
+            .setView(layout)
+            .setPositiveButton(R.string.done) { _, _ -> CloneStore.setNote(userId, pkg, input.text.toString()) }
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener { finish() }
+            .show()
     }
 
     /** Ritaglia il quadrato centrale e lo riduce, senza caricare in memoria la foto intera. */
@@ -100,6 +137,8 @@ class CloneActionActivity : AppCompatActivity() {
         private const val EXTRA_PACKAGE = "pkg"
         const val ACTION_LOCK = "lock"
         const val ACTION_ICON = "icon"
+        const val ACTION_NOTE = "note"
+        private const val MAX_NOTE = 80
 
         fun start(context: Context, action: String, userId: Int, pkg: String) {
             context.startActivity(
