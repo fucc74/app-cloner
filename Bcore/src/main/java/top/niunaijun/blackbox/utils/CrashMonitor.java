@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox.utils;
 
+import java.util.Arrays;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -26,6 +27,7 @@ import top.niunaijun.blackbox.app.BActivityThread;
 
 public class CrashMonitor {
     private static final String TAG = "CrashMonitor";
+    private static final int MAX_CRASH_LOGS = 10;
     private static boolean sIsInitialized = false;
     
     
@@ -358,6 +360,7 @@ public class CrashMonitor {
             }
             
             Slog.d(TAG, "Crash log written to: " + logFile.getAbsolutePath());
+            deleteOldCrashLogs(logDir);
             
         } catch (Exception e) {
             Slog.w(TAG, "Failed to write crash log: " + e.getMessage());
@@ -365,6 +368,16 @@ public class CrashMonitor {
     }
     
     
+    /** Si tengono solo gli ultimi: il nome contiene data e ora, quindi l'ordine alfabetico è cronologico. */
+    private static void deleteOldCrashLogs(File logDir) {
+        File[] logs = logDir.listFiles();
+        if (logs == null || logs.length <= MAX_CRASH_LOGS) return;
+        Arrays.sort(logs);
+        for (int i = 0; i < logs.length - MAX_CRASH_LOGS; i++) {
+            logs[i].delete();
+        }
+    }
+
     private static void performHealthCheck() {
         try {
             Slog.d(TAG, "Performing periodic health check...");
