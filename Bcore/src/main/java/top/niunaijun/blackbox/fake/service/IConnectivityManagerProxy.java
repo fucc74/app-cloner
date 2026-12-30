@@ -1,5 +1,6 @@
 package top.niunaijun.blackbox.fake.service;
 
+import top.niunaijun.blackbox.BlackBoxCore;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -221,6 +222,18 @@ public class IConnectivityManagerProxy extends BinderInvocationStub {
                 Slog.e(TAG, "Failed to create fallback NetworkInfo: " + e.getMessage());
                 return null;
             }
+        }
+    }
+
+    @ProxyMethod("getNetworkInfoForUid")
+    public static class GetNetworkInfoForUid extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            // (rete, uid, ...): il clone crede di avere un altro uid, ma Android accetta solo quello vero.
+            if (args.length > 1 && args[1] instanceof Integer) {
+                args[1] = BlackBoxCore.getHostUid();
+            }
+            return method.invoke(who, args);
         }
     }
 

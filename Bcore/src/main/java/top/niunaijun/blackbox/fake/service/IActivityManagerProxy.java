@@ -592,6 +592,11 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                     args[i] = null;
                 }
             }
+            // L'utente è l'ultimo argomento. "Tutti gli utenti" (-1) è vietato a un'app normale.
+            int last = args.length - 1;
+            if (args[last] instanceof Integer && (Integer) args[last] == -1) {
+                args[last] = BlackBoxCore.getHostUserId();
+            }
             return method.invoke(who, args);
         }
 
