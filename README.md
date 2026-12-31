@@ -1,5 +1,9 @@
 # App Cloner
 
+<img src="docs/logo.png" alt="Logo di App Cloner" width="128">
+
+*powered by GIF Web Solutions*
+
 App Android che fa girare **più copie della stessa app sullo stesso telefono**, senza root e senza pubblicità. Ogni copia ha i suoi dati e resta collegata al proprio account.
 
 Serve per esempio a usare più profili di un servizio di messaggistica o social, a separare lavoro e privato o a provare un'app senza toccare quella principale.

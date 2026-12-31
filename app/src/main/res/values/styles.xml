@@ -21,7 +21,7 @@
     </style>
 
     <style name="WelcomeTheme" parent="Theme.BlackBox">
-        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowBackground">@color/background</item>
     </style>
 
     <style name="CloneCard" parent="Widget.Material3.CardView.Filled">

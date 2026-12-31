@@ -171,4 +171,5 @@
         <item>60</item>
         <item>240</item>
     </string-array>
+    <string name="powered_by" translatable="false">powered by GIF Web Solutions</string>
 </resources>
