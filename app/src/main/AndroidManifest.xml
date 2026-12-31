@@ -45,6 +45,17 @@
         <activity android:name=".view.list.ListActivity" />
         <activity android:name=".view.clones.ClonesActivity" />
         <activity android:name=".view.lock.LockActivity" />
+        <activity
+            android:name=".view.main.ShutdownActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/ShutdownTheme">
+            <intent-filter>
+                <action android:name="${applicationId}.SHUTDOWN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <activity android:name=".view.clones.CloneActionActivity" />
         <activity
             android:name=".view.backup.BackupActivity"

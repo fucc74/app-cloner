@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.util.Shutdown
 import android.app.Activity
 import top.niunaijun.blackboxa.util.AutoClose
 import top.niunaijun.blackboxa.util.CloneStyle
@@ -262,7 +263,7 @@ class BlackBoxLoader {
 
                                 override fun isEnableDaemonService(): Boolean {
                                     return try {
-                                        mDaemonEnable
+                                        mDaemonEnable && !Shutdown.isActive(context)
                                     } catch (e: Exception) {
                                         Log.e(TAG, "Error checking daemonEnable: ${e.message}")
                                         false

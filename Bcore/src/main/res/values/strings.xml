@@ -2,4 +2,6 @@
 <resources>
     <string name="black_box_service_name">:black</string>
     <string name="app_icon">default icon</string>
+    <string name="daemon_running">Running in background</string>
+    <string name="daemon_shutdown">Shut down</string>
 </resources>

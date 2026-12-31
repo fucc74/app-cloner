@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daemon_running">Attiva in background</string>
+    <string name="daemon_shutdown">Spegni</string>
+</resources>

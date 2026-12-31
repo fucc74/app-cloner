@@ -172,4 +172,7 @@
         <item>240</item>
     </string-array>
     <string name="powered_by" translatable="false">powered by GIF Web Solutions</string>
+    <string name="shutdown">Shut down</string>
+    <string name="shutdown_hint">Closes all clones and stops App Cloner. No notifications until you open it again.</string>
+    <string name="shutting_down">Shutting down…</string>
 </resources>

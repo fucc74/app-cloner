@@ -1,5 +1,7 @@
 package top.niunaijun.blackbox.core.system;
 
+import android.app.PendingIntent;
+import top.niunaijun.blackbox.R;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -120,7 +122,8 @@ public class DaemonService extends Service {
         try {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("App Cloner")
-                .setContentText("Running in background")
+                .setContentText(getString(R.string.daemon_running))
+                .addAction(android.R.drawable.ic_lock_power_off, getString(R.string.daemon_shutdown), shutdownIntent())
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)
@@ -134,6 +137,13 @@ public class DaemonService extends Service {
     }
 
     
+    /** L'app ospite dichiara un'attività per questa azione, che chiude tutto. */
+    private PendingIntent shutdownIntent() {
+        Intent intent = new Intent(getPackageName() + ".SHUTDOWN").setPackage(getPackageName());
+        int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0;
+        return PendingIntent.getActivity(this, 0, intent, flags);
+    }
+
     public static class DaemonInnerService extends Service {
         @Override
         public void onCreate() {

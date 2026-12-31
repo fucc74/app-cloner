@@ -21,6 +21,7 @@ Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno s
 - chiusura automatica facoltativa dei cloni non usati da 15 minuti fino a 4 ore
 - nome, colore, icona personalizzabili (anche una foto dalla galleria)
 - collegamenti sulla schermata Home, "Ferma tutti"
+- "Spegni", dal menu o dalla notifica: chiude i cloni e ferma anche il servizio in background
 - cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
 
 **Riservatezza**

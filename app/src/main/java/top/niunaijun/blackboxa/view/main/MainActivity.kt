@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import top.niunaijun.blackboxa.view.backup.BackupActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -421,6 +422,12 @@ class MainActivity : LoadingActivity() {
                     startActivity(Intent(this, ClonesActivity::class.java))
                 }
                 R.id.main_rename_space -> renameSpace()
+                R.id.main_shutdown -> MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.shutdown)
+                    .setMessage(R.string.shutdown_hint)
+                    .setPositiveButton(R.string.shutdown) { _, _ -> ShutdownActivity.start(this) }
+                    .setNegativeButton(R.string.cancel, null)
+                    .show()
                 R.id.main_backup -> startActivity(Intent(this, BackupActivity::class.java))
                 R.id.main_stop_all -> lifecycleScope.launch {
                     withContext(Dispatchers.IO) { CloneLauncher.stopAll() }

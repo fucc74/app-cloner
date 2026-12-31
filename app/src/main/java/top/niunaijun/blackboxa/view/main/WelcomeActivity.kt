@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.util.Shutdown
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +21,7 @@ class WelcomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Shutdown.clear(this)
         setContentView(R.layout.activity_welcome)
         startedAt = savedInstanceState?.getLong(KEY_STARTED) ?: SystemClock.elapsedRealtime()
         if (savedInstanceState == null) {

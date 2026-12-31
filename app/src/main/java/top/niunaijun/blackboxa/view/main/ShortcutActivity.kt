@@ -1,5 +1,6 @@
 package top.niunaijun.blackboxa.view.main
 
+import top.niunaijun.blackboxa.util.Shutdown
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -22,6 +23,7 @@ class ShortcutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Shutdown.clear(this)
         if (savedInstanceState != null) return
         val pkg = intent.getStringExtra("pkg") ?: return finish()
         val userId = intent.getIntExtra("userId", 0)

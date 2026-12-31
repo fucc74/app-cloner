@@ -164,4 +164,7 @@
         <item>Dopo 1 ora</item>
         <item>Dopo 4 ore</item>
     </string-array>
+    <string name="shutdown">Spegni</string>
+    <string name="shutdown_hint">Chiude tutti i cloni e ferma App Cloner. Niente notifiche finché non lo riapri.</string>
+    <string name="shutting_down">Spegnimento…</string>
 </resources>
