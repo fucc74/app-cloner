@@ -44,6 +44,15 @@
             app:summary="@string/battery_summary"
             app:iconSpaceReserved="false" />
 
+        <ListPreference
+            app:key="auto_close"
+            app:persistent="false"
+            app:title="@string/auto_close"
+            app:dialogTitle="@string/auto_close"
+            app:entries="@array/auto_close_labels"
+            app:entryValues="@array/auto_close_values"
+            app:iconSpaceReserved="false" />
+
         <SwitchPreferenceCompat
             app:key="daemon_enable"
             app:title="@string/daemon_enable"

@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.view.setting
 
+import androidx.preference.ListPreference
+import top.niunaijun.blackboxa.util.AutoClose
 import top.niunaijun.blackboxa.backup.CloudBackupAgent
 import android.content.Intent
 import android.net.Uri
@@ -27,6 +29,21 @@ class SettingFragment : PreferenceFragmentCompat() {
         initGms()
 
         initLock()
+
+        findPreference<ListPreference>("auto_close")?.let { preference ->
+            fun summary(minutes: String) {
+                val label = preference.entries[preference.findIndexOfValue(minutes).coerceAtLeast(0)]
+                preference.summary = getString(R.string.auto_close_summary, label)
+            }
+            val current = AutoClose.minutes(requireContext()).toString()
+            preference.value = current
+            summary(current)
+            preference.setOnPreferenceChangeListener { _, value ->
+                AutoClose.setMinutes(requireContext(), (value as String).toInt())
+                summary(value)
+                true
+            }
+        }
 
         findPreference<SwitchPreferenceCompat>("cloud_backup")?.let { preference ->
             preference.isChecked = CloudBackupAgent.isEnabled(requireContext())

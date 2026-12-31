@@ -1,5 +1,7 @@
 package top.niunaijun.blackboxa.view.main
 
+import android.app.Activity
+import top.niunaijun.blackboxa.util.AutoClose
 import top.niunaijun.blackboxa.util.CloneStyle
 import android.app.Application
 import android.content.Context
@@ -125,6 +127,19 @@ class BlackBoxLoader {
             BlackBoxCore.get()
                     .addAppLifecycleCallback(
                             object : AppLifecycleCallback() {
+                                override fun onActivityResumed(activity: Activity) =
+                                    recordScreen(activity, true)
+
+                                override fun onActivityPaused(activity: Activity) =
+                                    recordScreen(activity, false)
+
+                                private fun recordScreen(activity: Activity, visible: Boolean) {
+                                    // Solo le schermate delle app clonate, non le nostre.
+                                    val pkg = BActivityThread.getAppPackageName() ?: return
+                                    if (activity.packageName != pkg) return
+                                    AutoClose.onScreen(BActivityThread.getUserId(), pkg, visible)
+                                }
+
                                 override fun beforeCreateApplication(
                                         packageName: String?,
                                         processName: String?,
@@ -305,6 +320,7 @@ class BlackBoxLoader {
     fun doOnCreate(context: Context) {
         try {
             BlackBoxCore.get().doCreate()
+            if (BlackBoxCore.get().isServerProcess) AutoClose.start(context)
 
             
             try {

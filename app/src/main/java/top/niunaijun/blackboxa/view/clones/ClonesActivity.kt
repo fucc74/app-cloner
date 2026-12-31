@@ -1,6 +1,15 @@
 package top.niunaijun.blackboxa.view.clones
 
-import top.niunaijun.blackbox.fake.frameworks.BActivityManager
+import android.text.format.DateUtils
+import android.text.format.Formatter
+import android.view.Menu
+import android.view.MenuItem
+import androidx.appcompat.widget.SearchView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.Job
+import top.niunaijun.blackboxa.app.AppManager
+import top.niunaijun.blackboxa.util.AutoClose
+import top.niunaijun.blackboxa.util.CloneSize
 import androidx.appcompat.widget.PopupMenu
 import top.niunaijun.blackboxa.bean.AppInfo
 import top.niunaijun.blackboxa.util.CloneDialogs
@@ -39,17 +48,38 @@ class ClonesActivity : BaseActivity() {
         val name: String,
         val userName: String,
         val icon: Drawable?,
-        val note: String
-    )
+        val note: String,
+        val spaceName: String,
+        val lastLaunch: Long,
+        /** Null finché non è stato calcolato. */
+        val size: Long? = null
+    ) {
+        fun matches(query: String) = listOf(name, spaceName, note).any { it.contains(query, ignoreCase = true) }
+    }
+
+    private enum class Sort(val label: Int, val comparator: Comparator<Clone>) {
+        NAME(R.string.sort_name, compareBy<Clone> { it.name.lowercase() }.thenBy { it.userId }),
+        SPACE(R.string.sort_space, compareBy<Clone> { it.userId }.thenBy { it.name.lowercase() }),
+        RECENT(R.string.sort_recent, compareByDescending<Clone> { it.lastLaunch }.thenBy { it.name.lowercase() }),
+        SIZE(R.string.sort_size, compareByDescending<Clone> { it.size ?: 0 }.thenBy { it.name.lowercase() })
+    }
 
     private val viewBinding: ActivityClonesBinding by inflate()
 
+    /** Tutti i cloni; [clones] sono quelli mostrati dopo ricerca e ordinamento. */
+    private var all = listOf<Clone>()
+
     private var clones = listOf<Clone>()
+
+    private var query = ""
+
+    private var loading: Job? = null
 
     private val adapter = Adapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        query = savedInstanceState?.getString(KEY_QUERY).orEmpty()
         setContentView(viewBinding.root)
         initToolbar(viewBinding.toolbarLayout.toolbar, R.string.all_clones, true)
         viewBinding.recyclerView.layoutManager = LinearLayoutManager(this)
@@ -62,11 +92,85 @@ class ClonesActivity : BaseActivity() {
     }
 
     private fun load() {
-        lifecycleScope.launch {
-            clones = withContext(Dispatchers.IO) { readClones() }
-            adapter.notifyDataSetChanged()
-            viewBinding.empty.visibility = if (clones.isEmpty()) View.VISIBLE else View.GONE
+        loading?.cancel()
+        loading = lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) {
+                AutoClose.closeIdle(applicationContext)
+                readClones()
+            }
+            // Le dimensioni già note restano visibili mentre si ricalcolano.
+            val known = all.associate { (it.userId to it.packageName) to it.size }
+            all = list.map { it.copy(size = known[it.userId to it.packageName]) }
+            refresh()
+            all = withContext(Dispatchers.IO) {
+                list.map { it.copy(size = CloneSize.of(it.userId, it.packageName)) }
+            }
+            refresh()
         }
+    }
+
+    private fun sort() = Sort.values().firstOrNull {
+        it.name == AppManager.mRemarkSharedPreferences.getString(KEY_SORT, null)
+    } ?: Sort.NAME
+
+    private fun refresh() {
+        clones = all.filter { it.matches(query) }.sortedWith(sort().comparator)
+        adapter.notifyDataSetChanged()
+        viewBinding.empty.setText(if (all.isEmpty()) R.string.no_clones else R.string.no_results)
+        viewBinding.empty.visibility = if (clones.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_clones, menu)
+        val item = menu.findItem(R.id.clones_search)
+        val search = item.actionView as SearchView
+        search.queryHint = getString(R.string.search_hint)
+        if (query.isNotEmpty()) {
+            val previous = query
+            item.expandActionView()
+            search.setQuery(previous, false)
+        }
+        search.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(text: String) = true
+
+            override fun onQueryTextChange(text: String): Boolean {
+                query = text.trim()
+                refresh()
+                return true
+            }
+        })
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId != R.id.clones_sort) return super.onOptionsItemSelected(item)
+        val options = Sort.values()
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.sort)
+            .setSingleChoiceItems(options.map { getString(it.label) }.toTypedArray(), sort().ordinal) { dialog, index ->
+                AppManager.mRemarkSharedPreferences.edit().putString(KEY_SORT, options[index].name).apply()
+                refresh()
+                dialog.dismiss()
+            }
+            .show()
+        return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_QUERY, query)
+    }
+
+    private fun details(clone: Clone): String {
+        val used = if (clone.lastLaunch == 0L) {
+            getString(R.string.never_launched)
+        } else {
+            val time = DateUtils.getRelativeTimeSpanString(
+                clone.lastLaunch, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS
+            )
+            getString(R.string.last_launched, time)
+        }
+        return listOfNotNull(used, clone.size?.let { Formatter.formatShortFileSize(this, it) }).joinToString(" · ")
     }
 
     private fun readClones(): List<Clone> {
@@ -86,23 +190,21 @@ class ClonesActivity : BaseActivity() {
                     listOfNotNull(
                         userName,
                         getString(R.string.disposable_short).takeIf { CloneStore.isDisposable(user.id, info.packageName) },
-                        getString(R.string.running_short).takeIf { isRunning(user.id, info.packageName) }
+                        getString(R.string.running_short).takeIf { AutoClose.isRunning(user.id, info.packageName) }
                     ).joinToString(" · "),
                     CloneIcon.build(user.id, info.packageName, runCatching { pm.getApplicationIcon(info) }.getOrNull()),
-                    visibleNote(user.id, info.packageName)
+                    visibleNote(user.id, info.packageName),
+                    userName,
+                    CloneStore.lastLaunch(user.id, info.packageName)
                 )
             }
-        }.sortedWith(compareBy({ it.name.lowercase() }, { it.userId }))
+        }
     }
 
     private fun visibleNote(userId: Int, pkg: String): String {
         val note = CloneStore.note(userId, pkg)
         return if (note.isNotEmpty() && CloneStore.isLocked(userId, pkg)) getString(R.string.note_protected) else note
     }
-
-    private fun isRunning(userId: Int, pkg: String) = runCatching {
-        BActivityManager.get().getRunningAppProcesses(pkg, userId).mAppProcessInfoList.isNotEmpty()
-    }.getOrDefault(false)
 
     private fun launchClone(clone: Clone) {
         lifecycleScope.launch {
@@ -170,6 +272,7 @@ class ClonesActivity : BaseActivity() {
             holder.binding.icon.setImageDrawable(clone.icon)
             holder.binding.name.text = clone.name
             holder.binding.user.text = clone.userName
+            holder.binding.info.text = details(clone)
             holder.binding.note.text = clone.note
             holder.binding.note.visibility = if (clone.note.isEmpty()) View.GONE else View.VISIBLE
             holder.itemView.setOnClickListener { launchClone(clone) }
@@ -178,5 +281,10 @@ class ClonesActivity : BaseActivity() {
                 true
             }
         }
+    }
+
+    private companion object {
+        const val KEY_SORT = "CloneSort"
+        const val KEY_QUERY = "query"
     }
 }

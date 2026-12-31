@@ -27,7 +27,9 @@ object CloneLauncher {
     fun start(userId: Int, pkg: String): Boolean {
         val core = BlackBoxCore.get()
         if (CloneStore.isDisposable(userId, pkg)) core.clearPackage(pkg, userId)
-        return core.launchApk(pkg, userId)
+        val started = core.launchApk(pkg, userId)
+        if (started) CloneStore.setLastLaunch(userId, pkg)
+        return started
     }
 
     fun stop(userId: Int, pkg: String) {

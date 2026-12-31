@@ -146,4 +146,22 @@
     <string name="app_note">Nota</string>
     <string name="note_hint">A cosa serve questo clone?</string>
     <string name="note_protected">Nota protetta</string>
+    <string name="search_hint">Nome, spazio o nota</string>
+    <string name="no_results">Nessun risultato</string>
+    <string name="sort">Ordina per</string>
+    <string name="sort_name">Nome</string>
+    <string name="sort_space">Spazio</string>
+    <string name="sort_recent">Ultimo avvio</string>
+    <string name="sort_size">Spazio occupato</string>
+    <string name="never_launched">Mai avviato</string>
+    <string name="last_launched">Avvio: %s</string>
+    <string name="auto_close">Chiusura automatica dei cloni</string>
+    <string name="auto_close_summary">%s. Un clone chiuso non riceve notifiche.</string>
+    <string-array name="auto_close_labels">
+        <item>Spenta</item>
+        <item>Dopo 15 minuti</item>
+        <item>Dopo 30 minuti</item>
+        <item>Dopo 1 ora</item>
+        <item>Dopo 4 ore</item>
+    </string-array>
 </resources>

@@ -12,7 +12,9 @@ Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno s
 
 **Cloni**
 - più spazi, con più copie della stessa app
-- lista di tutti i cloni, con lo stato di quelli in esecuzione e una nota breve per ciascuno
+- lista di tutti i cloni: stato, ultimo avvio, spazio occupato e una nota breve per ciascuno
+- ricerca per nome, spazio o nota; ordine per nome, spazio, ultimo avvio o dimensione
+- chiusura automatica facoltativa dei cloni non usati da 15 minuti fino a 4 ore
 - nome, colore, icona personalizzabili (anche una foto dalla galleria)
 - collegamenti sulla schermata Home, "Ferma tutti"
 - cloni usa e getta, che ripartono vuoti a ogni apertura da App Cloner
@@ -32,7 +34,7 @@ Scegli un'app già installata sul telefono (o un file APK) e la aggiungi a uno s
 
 È in sviluppo. **Provato** su Android 17 (Samsung): installazione, più copie della stessa app, login che restano.
 
-**Compilato ma non ancora provato su telefono:** blocco con impronta, maschere, cloni nascosti e usa e getta, backup e ripristino con app vere, notifiche, icona personalizzata, posizione fittizia, lista con le note. I test automatici coprono solo cifratura e lettura dei file di backup.
+**Compilato ma non ancora provato su telefono:** blocco con impronta, maschere, cloni nascosti e usa e getta, backup e ripristino con app vere, notifiche, icona personalizzata, posizione fittizia, lista dei cloni (note, ricerca, ordine, spazio occupato), chiusura automatica. I test automatici coprono solo cifratura e lettura dei file di backup.
 
 L'app può essere installata da Android 5.0, ma le altre versioni non sono state provate.
 
@@ -44,6 +46,8 @@ L'app può essere installata da Android 5.0, ma le altre versioni non sono state
 - **Posizione fittizia:** vale per le app che usano il servizio di posizione di Android, non quello di Google Play.
 - **Nascondere e mascherare** agiscono dentro App Cloner, sulle notifiche e sui collegamenti creati dopo. Nelle app recenti di Android si vede l'app vera.
 - **Blocco:** non copre un clone già aperto e ripreso dalle app recenti.
+- **Ultimo avvio:** conta le aperture da App Cloner e dai collegamenti, non dalle app recenti o dalle notifiche.
+- **Chiusura automatica:** un clone chiuso non riceve notifiche; si chiude anche se sta riproducendo audio in sottofondo.
 - **Usa e getta:** i dati restano sul telefono fino alla riapertura o a "Ferma".
 - **Non è una protezione** contro app malevole: non clonare app di cui non ti fidi.
 

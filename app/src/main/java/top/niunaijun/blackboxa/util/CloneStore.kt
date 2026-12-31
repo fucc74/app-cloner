@@ -54,6 +54,12 @@ object CloneStore {
     fun setNote(userId: Int, pkg: String, note: String) =
         prefs.edit().putString(key("Note", userId, pkg), note.trim()).apply()
 
+    /** Ultima apertura da App Cloner o da un collegamento; 0 se mai. */
+    fun lastLaunch(userId: Int, pkg: String) = prefs.getLong(key("LastLaunch", userId, pkg), 0)
+
+    fun setLastLaunch(userId: Int, pkg: String) =
+        prefs.edit().putLong(key("LastLaunch", userId, pkg), System.currentTimeMillis()).apply()
+
     fun color(userId: Int, pkg: String) = prefs.getInt(key("Color", userId, pkg), 0)
 
     fun setColor(userId: Int, pkg: String, color: Int) =
@@ -87,7 +93,7 @@ object CloneStore {
 
     fun remove(userId: Int, pkg: String) {
         val editor = prefs.edit()
-        listOf("Disposable", "Hidden", "Color", "Mask", "Locked", "Note").forEach { editor.remove(key(it, userId, pkg)) }
+        listOf("Disposable", "Hidden", "Color", "Mask", "Locked", "Note", "LastLaunch").forEach { editor.remove(key(it, userId, pkg)) }
         editor.apply()
         iconFile(userId, pkg).delete()
         CloneNames.remove(userId, pkg)
